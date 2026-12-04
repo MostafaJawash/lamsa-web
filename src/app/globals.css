@@ -70,11 +70,12 @@
   --ring: var(--lamsa-accent);
   --radius: 0.75rem;
 
-  /* Prototype --display / --body (fonts come from next/font in src/app/layout.tsx) */
-  --lamsa-display:
-    var(--font-reem-kufi), var(--font-plex-arabic), Tahoma, sans-serif;
-  --lamsa-body:
-    var(--font-plex-arabic), system-ui, "Segoe UI", Tahoma, sans-serif;
+  /* Prototype --display / --body: the visitor's own system font everywhere (no web fonts) */
+  --lamsa-font-system:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Arial,
+    sans-serif;
+  --lamsa-display: var(--lamsa-font-system);
+  --lamsa-body: var(--lamsa-font-system);
   /* Height of the mobile tabbar without the safe area (6 + 4 + 20 + 2 + 17.6 + 4 + 12 + 1 border). */
   --lamsa-tabbar-h: 67px;
 }
@@ -116,12 +117,10 @@
 
   --shadow-card: var(--lamsa-shadow);
 
-  /* Fonts (variables set by next/font in src/app/layout.tsx) */
-  --font-sans:
-    var(--font-plex-arabic), system-ui, "Segoe UI", Tahoma, sans-serif;
-  --font-display:
-    var(--font-reem-kufi), var(--font-plex-arabic), Tahoma, sans-serif;
-  --font-heading: var(--font-display);
+  /* Fonts: the system stack (--lamsa-font-system) */
+  --font-sans: var(--lamsa-font-system);
+  --font-display: var(--lamsa-font-system);
+  --font-heading: var(--lamsa-font-system);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -248,7 +247,7 @@
     color: var(--lamsa-accent);
     line-height: 1;
   }
-  /* The logo is an SVG wordmark (Reem Kufi 700 outlines), 1em high like the old text. */
+  /* The logo is an SVG wordmark (outlines, see scripts/build-wordmark.py), 1em high like the old text. */
   .lm-logo {
     display: inline-block;
   }
@@ -399,6 +398,145 @@
     color: var(--lamsa-muted);
     font-size: 13px;
     margin-top: 32px;
+    align-items: center;
+  }
+  .lm-foot-extras {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 48px;
+    align-items: flex-start;
+  }
+  .lm-foot-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .lm-foot-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--lamsa-ink);
+  }
+  /* App store badges; "قريبًا" ones are greyed and not links */
+  .lm-stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .lm-store {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 16px;
+    border-radius: 12px;
+    background: var(--lamsa-ink);
+    color: var(--lamsa-bg);
+  }
+  a.lm-store:hover {
+    background: var(--lamsa-accent);
+    color: var(--lamsa-accent-ink);
+  }
+  .lm-store .lm-ic {
+    width: 24px;
+    height: 24px;
+  }
+  .lm-store-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    text-align: start;
+  }
+  .lm-store-text small {
+    font-size: 11px;
+    opacity: 0.8;
+  }
+  .lm-store-text b {
+    font-size: 15px;
+    font-weight: 600;
+    text-align: start;
+  }
+  .lm-store-soon {
+    background: var(--lamsa-surface-2);
+    color: var(--lamsa-muted);
+    border: 1px dashed var(--lamsa-line);
+    cursor: not-allowed;
+  }
+  .lm-store-tag {
+    margin-inline-start: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--lamsa-accent-soft);
+    color: var(--lamsa-accent);
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+  }
+  .lm-social {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lm-social a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--lamsa-line);
+    background: var(--lamsa-surface);
+    color: var(--lamsa-ink);
+  }
+  .lm-social a:hover {
+    border-color: var(--lamsa-accent);
+    color: var(--lamsa-accent);
+  }
+  /* Mobile footer: end of the page content; its bottom padding clears the fixed tabbar. */
+  .lm-mfoot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    padding: 26px 14px
+      calc(var(--lamsa-tabbar-h) + env(safe-area-inset-bottom) + 20px);
+    margin-top: 28px;
+    border-top: 1px solid var(--lamsa-line);
+    background: var(--lamsa-surface);
+  }
+  .lm-mfoot .lm-stores {
+    display: grid;
+    width: 100%;
+  }
+  .lm-mfoot-copy {
+    margin: 0;
+    font-size: 13px;
+    color: var(--lamsa-muted);
+  }
+  /* Home: two quick links under the mobile search field */
+  .lm-shortcuts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .lm-shortcuts a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--lamsa-line);
+    background: var(--lamsa-surface);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .lm-shortcuts a:only-child {
+    grid-column: 1 / -1;
   }
 
   /* .m-head (sticky; safe area on notched phones with viewport-fit=cover) */
@@ -477,22 +615,68 @@
     top: 0;
     inset-inline-start: calc(50% + 4px);
   }
-  /* Theme toggle (footer and account settings) */
+  /*
+   * Theme toggle (footer, mobile footer, account settings). A labelled switch: sun and
+   * moon always visible on a 2px ink-bordered track, the accent thumb under the active
+   * one. 44px tall (the tap-target minimum), icons 20px.
+   */
   .lm-theme-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
+    gap: 12px;
+    min-height: 44px;
+    padding: 4px 6px 4px 14px;
     border-radius: 999px;
-    border: 1px solid var(--lamsa-line);
+    border: 2px solid var(--lamsa-ink);
     background: var(--lamsa-surface);
     color: var(--lamsa-ink);
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
   }
   .lm-theme-toggle:hover {
     border-color: var(--lamsa-accent);
+  }
+  .lm-theme-toggle:not(:has(.lm-tt-label)) {
+    padding-inline-start: 6px;
+  }
+  .lm-tt-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    justify-items: center;
+    width: 76px;
+    height: 34px;
+    border-radius: 999px;
+    background: var(--lamsa-surface-2);
+  }
+  .lm-tt-track .lm-ic {
+    position: relative;
+    z-index: 1;
+    width: 20px;
+    height: 20px;
+    color: var(--lamsa-muted);
+    transition: color 0.2s;
+  }
+  .lm-tt-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    inset-inline-start: 3px;
+    width: calc(50% - 3px);
+    border-radius: 999px;
+    background: var(--lamsa-accent);
+    transition: inset-inline-start 0.2s;
+  }
+  /* Light: thumb under the sun (inline start); dark: under the moon (inline end). */
+  .lm-theme-toggle[aria-pressed="false"] .lm-tt-track .lm-ic:first-of-type,
+  .lm-theme-toggle[aria-pressed="true"] .lm-tt-track .lm-ic:last-of-type {
+    color: var(--lamsa-accent-ink);
+  }
+  .lm-theme-toggle[aria-pressed="true"] .lm-tt-thumb {
+    inset-inline-start: 50%;
   }
   /* .m-search */
   .lm-msearch {
@@ -2712,9 +2896,7 @@
     .lm-line .lm-art {
       grid-row: span 2;
     }
-    .lm-main {
-      padding-bottom: calc(var(--lamsa-tabbar-h) + env(safe-area-inset-bottom));
-    }
+    /* No bottom padding on .lm-main: the mobile footer after it clears the tabbar. */
     .lm-pg {
       padding: 14px 14px 22px;
     }
@@ -2730,6 +2912,17 @@
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
+    }
+    /*
+     * Horizontal scrollers bleed to the screen edge: they sit in .lm-pg's 14px side
+     * padding, so without this the content that scrolls out is cut 14px short of the
+     * edge (a dead vertical strip). The padding puts the first item back on the page
+     * margin; scroll-padding keeps snapped items there too.
+     */
+    :is(.lm-banners, .lm-rail, .lm-brand-row) {
+      margin-inline: -14px;
+      padding-inline: 14px;
+      scroll-padding-inline: 14px;
     }
     .lm-banner {
       min-height: 160px;

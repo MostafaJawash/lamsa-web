@@ -83,6 +83,22 @@ export const support = {
 } as const;
 
 /**
+ * Mobile app store pages (footer badges). Empty until the app is published: the badge
+ * then shows "قريبًا" and is not a link. To go live set the two env vars (see README).
+ */
+export const appStores = {
+  googlePlay: publicEnv.NEXT_PUBLIC_GOOGLE_PLAY_URL,
+  appStore: publicEnv.NEXT_PUBLIC_APP_STORE_URL,
+} as const;
+
+/** Social pages ("تابعونا"). An empty URL hides that icon. */
+export const socialLinks = {
+  instagram: publicEnv.NEXT_PUBLIC_INSTAGRAM_URL,
+  facebook: publicEnv.NEXT_PUBLIC_FACEBOOK_URL,
+  whatsapp: publicEnv.NEXT_PUBLIC_WHATSAPP_URL,
+} as const;
+
+/**
  * Guest cart and favorites (kept in cookies, see src/features/cart/guest-codec.ts): the
  * backend defaults of `cart_max_lines` and `favorites_max`, and the quantity range that
  * POST /cart/preview accepts per item.
@@ -215,4 +231,6 @@ export const siteConfig = {
   phoneCountryCodes,
   defaultCountryCode,
   support,
+  appStores,
+  socialLinks,
 } as const;

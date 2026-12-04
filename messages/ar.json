@@ -65,7 +65,19 @@
     "back": "رجوع",
     "tabbar": "التنقل السفلي",
     "backendDown": "الخادم غير متاح حاليًا",
-    "dismiss": "إخفاء"
+    "dismiss": "إخفاء",
+    "shortcuts": "اختصارات سريعة"
+  },
+  "footer": {
+    "appTitle": "حمّل تطبيق لمسة",
+    "appHint": "تسوّق أسرع من هاتفك.",
+    "soon": "قريبًا",
+    "googlePlayKicker": "احصل عليه من",
+    "appStoreKicker": "حمّل من",
+    "followUs": "تابعونا",
+    "instagram": "إنستغرام",
+    "facebook": "فيسبوك",
+    "whatsapp": "واتساب"
   },
   "common": {
     "close": "إغلاق",

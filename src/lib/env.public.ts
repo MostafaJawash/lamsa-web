@@ -15,6 +15,14 @@ export type PublicEnv = {
   NEXT_PUBLIC_SUPPORT_PHONE: string;
   /** WhatsApp number, digits with country code (e.g. 4915112345678); optional. */
   NEXT_PUBLIC_SUPPORT_WHATSAPP: string;
+  /** Store pages of the mobile app; empty: the badge shows "قريبًا" (not clickable). */
+  NEXT_PUBLIC_GOOGLE_PLAY_URL: string;
+  NEXT_PUBLIC_APP_STORE_URL: string;
+  /** Social pages; empty: that icon is not shown. */
+  NEXT_PUBLIC_INSTAGRAM_URL: string;
+  NEXT_PUBLIC_FACEBOOK_URL: string;
+  /** A wa.me / WhatsApp link (a bare phone number is turned into https://wa.me/<digits>). */
+  NEXT_PUBLIC_WHATSAPP_URL: string;
   /** Map tile URL template of the address map (`{z}/{x}/{y}`, optional `{s}`); empty: OpenStreetMap. */
   NEXT_PUBLIC_MAP_TILE_URL: string;
   /** HTML attribution shown on the map; empty: the OpenStreetMap credit (required by its tile policy). */
@@ -55,6 +63,30 @@ export function parseHttpUrl(
   return value.replace(/\/+$/, "");
 }
 
+/**
+ * An optional absolute http(s) URL: anything else (empty, malformed, other protocol such
+ * as `javascript:`) becomes "" so the matching link or icon simply stays off.
+ */
+export function parseOptionalUrl(value: string | undefined): string {
+  const url = (value ?? "").trim();
+  if (!url) return "";
+  try {
+    const { protocol } = new URL(url);
+    return protocol === "http:" || protocol === "https:" ? url : "";
+  } catch {
+    return "";
+  }
+}
+
+/** WhatsApp link: a full URL, or just the number (digits, optional +) -> wa.me. */
+export function parseWhatsappUrl(value: string | undefined): string {
+  const raw = (value ?? "").trim();
+  if (/^\+?[\d\s()-]{6,}$/.test(raw)) {
+    return `https://wa.me/${raw.replace(/\D/g, "")}`;
+  }
+  return parseOptionalUrl(raw);
+}
+
 function parsePublicEnv(): PublicEnv {
   const site = parseHttpUrl(
     "NEXT_PUBLIC_SITE_URL",
@@ -82,6 +114,21 @@ function parsePublicEnv(): PublicEnv {
     NEXT_PUBLIC_SUPPORT_WHATSAPP: (
       process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? ""
     ).replace(/\D/g, ""),
+    NEXT_PUBLIC_GOOGLE_PLAY_URL: parseOptionalUrl(
+      process.env.NEXT_PUBLIC_GOOGLE_PLAY_URL,
+    ),
+    NEXT_PUBLIC_APP_STORE_URL: parseOptionalUrl(
+      process.env.NEXT_PUBLIC_APP_STORE_URL,
+    ),
+    NEXT_PUBLIC_INSTAGRAM_URL: parseOptionalUrl(
+      process.env.NEXT_PUBLIC_INSTAGRAM_URL,
+    ),
+    NEXT_PUBLIC_FACEBOOK_URL: parseOptionalUrl(
+      process.env.NEXT_PUBLIC_FACEBOOK_URL,
+    ),
+    NEXT_PUBLIC_WHATSAPP_URL: parseWhatsappUrl(
+      process.env.NEXT_PUBLIC_WHATSAPP_URL,
+    ),
     NEXT_PUBLIC_MAP_TILE_URL: parseTileUrl(
       process.env.NEXT_PUBLIC_MAP_TILE_URL,
     ),

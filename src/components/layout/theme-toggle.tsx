@@ -17,11 +17,13 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * Light / dark switch. The server (and the first client render) always say "light", the
+ * Light / dark switch: a labelled sun/moon track (44px tall, 2px border, accent thumb) so
+ * it reads as a theme switch at a glance. The accessible name is the action it performs.
+ * The server (and the first client render) always say "light", the
  * truth the static HTML was drawn with; the real theme, which the head script set before
  * paint, is read right after hydration.
  */
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({ showLabel = true }: { showLabel?: boolean }) {
   const theme = useSyncExternalStore<Theme>(
     subscribe,
     currentTheme,
@@ -31,13 +33,24 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      className={className ?? "lm-theme-toggle"}
+      className="lm-theme-toggle"
       aria-pressed={dark}
       data-testid="theme-toggle"
       onClick={() => setTheme(dark ? "light" : "dark")}
     >
-      {dark ? <SunIcon /> : <MoonIcon />}
-      <span>{t(dark ? "theme.switchToLight" : "theme.switchToDark")}</span>
+      {showLabel ? (
+        <span className="lm-tt-label">{t("theme.title")}</span>
+      ) : null}
+      {/* A switch with both marks always in view: the sun and the moon, the active one
+          under the accent thumb. */}
+      <span className="lm-tt-track" aria-hidden="true">
+        <span className="lm-tt-thumb" />
+        <SunIcon />
+        <MoonIcon />
+      </span>
+      <span className="sr-only">
+        {t(dark ? "theme.switchToLight" : "theme.switchToDark")}
+      </span>
     </button>
   );
 }

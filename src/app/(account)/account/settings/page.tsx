@@ -179,7 +179,7 @@ export default async function SettingsPage({
             {t("theme.title")}
           </h2>
           <p className="lm-hint">{t("theme.hint")}</p>
-          <ThemeToggle />
+          <ThemeToggle showLabel={false} />
         </section>
         <PageFlash />
       </AccountShell>

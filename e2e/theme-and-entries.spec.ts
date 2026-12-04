@@ -81,12 +81,12 @@ for (const theme of ["light", "dark"] as const) {
           "data-theme",
           "dark",
         );
-      const bar = await rgb(page, ".lm-tabbar:visible");
-      const bg = await rgb(page, "body");
-      expect(bar).not.toBe(bg);
-      expect(bar).toBe(
-        theme === "dark" ? "rgb(44, 32, 41)" : "rgb(241, 229, 234)",
-      );
+      // The tabbar's Suspense fallback is swapped for the live one at hydration; reading
+      // the colour once can hit the detached node (""), so wait for the value.
+      const expected =
+        theme === "dark" ? "rgb(44, 32, 41)" : "rgb(241, 229, 234)";
+      await expect.poll(() => rgb(page, ".lm-tabbar:visible")).toBe(expected);
+      expect(await rgb(page, "body")).not.toBe(expected);
     });
   });
 }

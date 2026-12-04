@@ -16,9 +16,8 @@ const cli = resolve("node_modules", "@playwright", "test", "cli.js");
  * with `npm run build`.
  */
 /**
- * Empties a dev build directory but keeps `dev/cache` (Turbopack's cache, which also holds the
- * downloaded Google fonts): with a cold cache every `next dev` start depends on the network,
- * and a failed font download answers every page with 500.
+ * Empties a dev build directory but keeps `dev/cache` (Turbopack's cache), so every `next dev`
+ * start is warm.
  */
 function cleanBuildDirectory(directory) {
   if (!existsSync(directory)) return;
@@ -56,17 +55,15 @@ const phases = [
 ];
 
 /**
- * `next dev` downloads the Google fonts when it starts, over the network; now and then that
- * download fails and every page of that dev server answers 500 ("next/font/google queries have
- * exactly one entry"), which has nothing to do with the site. A dev phase that fails is
- * therefore run once more from an empty build directory; the production phase is never
+ * A dev server now and then answers 500 for reasons unrelated to the site (its compiler racing
+ * on build files). A dev phase that fails is therefore run once more from an empty build directory; the production phase is never
  * retried, and a dev phase that fails twice fails the run.
  */
 for (const { name, projects, serial, workers, dist } of phases) {
   const attempts = dist ? 2 : 1;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     if (dist) {
-      // The retry starts completely cold, so a failed download is not cached.
+      // The retry starts completely cold, so a bad cache is not reused.
       if (attempt === 1) cleanBuildDirectory(resolve(dist));
       else rmSync(resolve(dist), { recursive: true, force: true });
     }

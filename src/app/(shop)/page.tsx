@@ -22,6 +22,7 @@ import {
   NewArrivalsSection,
   OnSaleSection,
 } from "@/features/catalog/components/home-sections";
+import { HomeShortcuts } from "@/features/catalog/components/home-shortcuts";
 import { t } from "@/i18n";
 
 const HOME_PATH = "/";
@@ -37,14 +38,16 @@ export default function HomePage() {
     <PageChrome path="/">
       <h1 className="sr-only">{t("home.title")}</h1>
 
-      {/* Mobile only: fake search field. The section chips live on the list pages; Home
-          reaches them through the category tiles, the "عرض الكل" links and the Categories tab. */}
+      {/* Mobile only: fake search field, then two quick links ("كل المنتجات", the gift
+          boxes). The section chips live on the list pages; Home reaches them through the
+          category tiles, the "عرض الكل" links and the Categories tab. */}
       <div className="md:hidden">
         <Link href="/search" className="lm-msearch">
           <SearchIcon />
           <span>{t("layout.searchPlaceholder")}</span>
         </Link>
       </div>
+      <HomeShortcuts />
 
       <section aria-label={t("home.banners.label")}>
         <SectionBoundary fallback={<FallbackBanners />}>

@@ -195,17 +195,22 @@ The mobile apps call the API directly or through Nginx. They are never in `TRUST
 
 `.env.local` is git-ignored; `.env.example` is the template. Files must be UTF-8 **without BOM**: don't write them with PowerShell 5.1 `Set-Content` or `Out-File`. Missing or invalid values stop the app at startup with a clear message.
 
-| Variable                       | Scope       | Example                                                            |
-| ------------------------------ | ----------- | ------------------------------------------------------------------ |
-| `API_BASE_URL`                 | server only | `http://127.0.0.1:8000/api/v1`                                     |
-| `NEXT_PUBLIC_SITE_URL`         | public      | `http://localhost:3000`                                            |
-| `NEXT_PUBLIC_MEDIA_BASE_URL`   | public      | `http://127.0.0.1:8000/media`                                      |
-| `WEB_TRUST_PROXY_HEADERS`      | server only | `false` (`true` only behind our Nginx, see _Client IP forwarding_) |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | public      | empty: the dev button in development, no Google in production      |
-| `NEXT_PUBLIC_SUPPORT_PHONE`    | public      | `+49 30 1234567` (optional, "forgot password")                     |
-| `NEXT_PUBLIC_SUPPORT_WHATSAPP` | public      | `4915112345678` (optional)                                         |
-| `NEXT_PUBLIC_MAP_TILE_URL`     | public      | empty: OpenStreetMap tiles (see [Map](#the-address-map))           |
-| `NEXT_PUBLIC_MAP_ATTRIBUTION`  | public      | empty: the OpenStreetMap credit                                    |
+| Variable                       | Scope       | Example                                                                                |
+| ------------------------------ | ----------- | -------------------------------------------------------------------------------------- |
+| `API_BASE_URL`                 | server only | `http://127.0.0.1:8000/api/v1`                                                         |
+| `NEXT_PUBLIC_SITE_URL`         | public      | `http://localhost:3000`                                                                |
+| `NEXT_PUBLIC_MEDIA_BASE_URL`   | public      | `http://127.0.0.1:8000/media`                                                          |
+| `WEB_TRUST_PROXY_HEADERS`      | server only | `false` (`true` only behind our Nginx, see _Client IP forwarding_)                     |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | public      | empty: the dev button in development, no Google in production                          |
+| `NEXT_PUBLIC_SUPPORT_PHONE`    | public      | `+49 30 1234567` (optional, "forgot password")                                         |
+| `NEXT_PUBLIC_SUPPORT_WHATSAPP` | public      | `4915112345678` (optional)                                                             |
+| `NEXT_PUBLIC_GOOGLE_PLAY_URL`  | public      | empty: footer badge shows "قريبًا" (see [Footer](#footer-app-badges-and-social-links)) |
+| `NEXT_PUBLIC_APP_STORE_URL`    | public      | empty: footer badge shows "قريبًا"                                                     |
+| `NEXT_PUBLIC_INSTAGRAM_URL`    | public      | empty: the Instagram icon is hidden                                                    |
+| `NEXT_PUBLIC_FACEBOOK_URL`     | public      | empty: the Facebook icon is hidden                                                     |
+| `NEXT_PUBLIC_WHATSAPP_URL`     | public      | empty: the WhatsApp icon is hidden (`https://wa.me/<digits>` or just the number)       |
+| `NEXT_PUBLIC_MAP_TILE_URL`     | public      | empty: OpenStreetMap tiles (see [Map](#the-address-map))                               |
+| `NEXT_PUBLIC_MAP_ATTRIBUTION`  | public      | empty: the OpenStreetMap credit                                                        |
 
 `NEXT_PUBLIC_*` values are inlined at **build** time; rebuild after changing them.
 
@@ -246,7 +251,7 @@ Commit `src/lib/api/schema.d.ts` together with the code that uses the changed en
 - **Images:** backend images use `BackendImage` (`src/components/shared/backend-image.tsx`): a plain server-rendered `<img>` whose `srcset` lists the three backend files (300 / 800 / 1600w), with `sizes` set to the rendered width. No client component per image. `priority` preloads above-the-fold images (the mobile LCP). For a fallback, render it in the tile _before_ the image (silhouette, monogram); the global module script hides an image that fails to load (`data-failed`) so the fallback shows.
 - **Mixed directions:** any sign, percent or currency next to Arabic text goes in an isolated LTR run (`.lm-num` + `dir="ltr"`), like prices and the discount badge (`−25٪`).
 - **RTL:** use logical utilities only (`ms-/me-`, `ps-/pe-`, `start-/end-`, `border-s/e`, `rounded-s/e`, `text-start/end`, `slide-in-from-start/end`), never `left/right`, `ml/mr`, `pl/pr`. The `Sheet` sides are `start | end | top | bottom`. shadcn is configured with `"rtl": true`, so `npx shadcn@4.21.4 add <component>` generates logical classes; still review each new component.
-- **Design tokens:** brand colors as Tailwind utilities (`bg-surface`, `text-ink`, `text-ink-muted`, `border-line`, `text-brand`, `bg-brand-soft`, `text-gold`, `text-ok`, `text-warn`, `text-danger`, `shadow-card`), plus the shadcn tokens (`bg-primary`, …) mapped onto them. Fonts: body IBM Plex Sans Arabic; the display font (Reem Kufi, `font-display` / `var(--lamsa-display)`) only where the prototype uses it (logo, banner titles, page titles, monograms). **Light is always the default** (whatever the device prefers); dark is chosen with the toggle in the footer (desktop) or Settings → المظهر, and remembered in the `lamsa-theme` cookie. The root layout stays static, so a tiny blocking script in `<head>` (`src/lib/theme.ts`) reads the cookie before first paint and sets `data-theme="dark"` on `<html>`; the dark token values are unchanged, they just live under `:root[data-theme="dark"]` instead of `prefers-color-scheme`.
+- **Design tokens:** brand colors as Tailwind utilities (`bg-surface`, `text-ink`, `text-ink-muted`, `border-line`, `text-brand`, `bg-brand-soft`, `text-gold`, `text-ok`, `text-warn`, `text-danger`, `shadow-card`), plus the shadcn tokens (`bg-primary`, …) mapped onto them. Fonts: the visitor's own system font everywhere (`--lamsa-font-system`, see _Fonts_ below); `font-display`, `font-heading` and `var(--lamsa-display)` are aliases of it. **Light is always the default** (whatever the device prefers); dark is chosen with the labelled sun/moon switch in the footer (desktop and mobile) or Settings → المظهر, and remembered in the `lamsa-theme` cookie. The root layout stays static, so a tiny blocking script in `<head>` (`src/lib/theme.ts`) reads the cookie before first paint and sets `data-theme="dark"` on `<html>`; the dark token values are unchanged, they just live under `:root[data-theme="dark"]` instead of `prefers-color-scheme`.
 - **Naming:** files in kebab-case (`page-title.tsx`), components in PascalCase, one feature per folder; import with `@/…`.
 - **Files:** UTF-8 without BOM, LF line endings (`.editorconfig`, `.gitattributes`).
 
@@ -261,7 +266,7 @@ Commit `src/lib/api/schema.d.ts` together with the code that uses the changed en
 **Source of truth:** the prototype `../lamsa-backend/docs/prototype/lamsa-presentation.html`: CSS in its `<style>`, markup in the `App` render functions (`desktop()`, `mobile()`, `pHome()`, `card()`, `rail()`, `pCats()`, …). Copy its values exactly (colors, fonts, sizes, spacing, radii, shadows, states); don't restyle.
 
 - **Component classes:** the prototype classes live in `src/app/globals.css` under `@layer components`, renamed `lm-*` (`.card` → `.lm-card`, `.d-bar` → `.lm-dbar`, …), each with a comment naming its prototype selector. Their inner parts keep the prototype names (`.lm-card .c-name`, `.lm-banner .bt`). Tailwind utilities are for layout glue only (visibility per breakpoint, wrappers). For a new screen, copy the prototype rule into this layer first, then use the class.
-- **Breakpoints:** below **768px** the site is the prototype mobile app (`.m-head` + fixed `.tabbar`, all `.m-app` overrides); from **768px** it is the desktop site (`.d-bar` + `.d-nav` + `.d-foot`). The prototype `@container (min-width:720px)` rules apply from 768px. `<main>` is a size container, so the prototype `cqi` font sizes still work. Content box `.lm-pg`: 26px 32px, max 1120px (mobile 14px 14px 22px).
+- **Breakpoints:** below **768px** the site is the prototype mobile app (`.m-head` + fixed `.tabbar`, all `.m-app` overrides, and the `.lm-mfoot` footer); from **768px** it is the desktop site (`.d-bar` + `.d-nav` + `.d-foot`). The prototype `@container (min-width:720px)` rules apply from 768px. `<main>` is a size container, so the prototype `cqi` font sizes still work. Content box `.lm-pg`: 26px 32px, max 1120px (mobile 14px 14px 22px).
 - **Icons:** `src/components/shared/icons.tsx` (the prototype set, not lucide).
 - **RTL:** logical properties only, as in the prototype (`inset-inline-*`, `padding-inline`, `margin-inline-*`).
 
@@ -575,7 +580,7 @@ node scripts/lighthouse-runs.mjs --runs 5  # mobile; add --desktop for desktop
 Rules that keep the client small:
 
 - **No client component per item.** Cards, tiles, images and hearts are server components; client code is limited to the tabbar (active tab), the back button, the section error boundaries, the deferred Toaster, the list filter controls, the product purchase box, the count badges, the one commerce controller (hearts, toasts) and the cart view. Use `clsx` (not `cn()`, which pulls tailwind-merge) in client components with static class lists.
-- **Fonts:** only the weights the prototype uses: IBM Plex Sans Arabic 400/500/600/700 (Arabic + Latin preloaded, as the body font) and Reem Kufi 600/700 (not preloaded). The logo is an SVG wordmark (`scripts/build-wordmark.py` shapes "لمسة" in Reem Kufi 700 with HarfBuzz and writes `src/components/shared/wordmark-data.ts`), so no font swap can move it (CLS 0).
+- **Fonts: the system font, no web fonts.** `next/font` is not used any more (no IBM Plex Sans Arabic, no Reem Kufi, nothing downloaded, no `@font-face`). Every token (`--lamsa-body`, `--lamsa-display`, `--font-sans`, `--font-display`, `--font-heading`) resolves to one stack, `--lamsa-font-system` in `src/app/globals.css`: `system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Arial, sans-serif`, so each visitor sees their own device's default font. The logo is an SVG wordmark (`scripts/build-wordmark.py` shapes "لمسة" from Reem Kufi 700 outlines once and writes `src/components/shared/wordmark-data.ts`), not live text, so it is unaffected and stays a brand mark. `tests/system-font.test.ts` fails if `next/font`, the old variables or a `font-family` that is not a token come back.
 - **Above the fold:** the first two cards of the first rail and the first banner image are preloaded with high priority.
 
 **Lighthouse on a slow machine:** Lighthouse simulates a phone by slowing the host CPU 4×, assuming a host with a benchmark index of at least 1000. On a slower host it warns ("The tested device appears to have a slower CPU than Lighthouse expects") and the mobile score mostly reflects the machine. Check `environment.benchmarkIndex` in the report before comparing numbers, and compare builds on the same machine at the same time.
@@ -595,13 +600,45 @@ Rules that keep the client small:
 - Before every deploy, re-check `next` for new advisories ([GitHub advisories for next](https://github.com/vercel/next.js/security/advisories)) and apply the smallest patched version.
 - TODO: Content-Security-Policy (see `next.config.ts`).
 
-
 ## Mobile UX parity with the app (theme, tabbar, entry points)
 
 Ported from lamsa_app.
 
-- **Light by default.** Every new visitor gets the light theme, even on a device set to dark. Dark is opt-in: the `ThemeToggle` in the desktop footer and in Settings → المظهر stores `lamsa-theme=dark|light` (cookie, one year). The root layout cannot read cookies without making every page dynamic (Cache Components), so `THEME_INIT_SCRIPT` (`src/lib/theme.ts`) runs in `<head>` before first paint, sets `data-theme="dark"` on `<html>` and updates `<meta name="theme-color">`; `<html>` has `suppressHydrationWarning` for that. Without JavaScript the site is light. Color token values are unchanged. Scripts that screenshot dark (`shots`, `responsive-check`, `visual-compare`) set the cookie.
+- **Light by default.** Every new visitor gets the light theme, even on a device set to dark. Dark is opt-in: the `ThemeToggle` in the footer (desktop and mobile) and in Settings → المظهر stores `lamsa-theme=dark|light` (cookie, one year). The root layout cannot read cookies without making every page dynamic (Cache Components), so `THEME_INIT_SCRIPT` (`src/lib/theme.ts`) runs in `<head>` before first paint, sets `data-theme="dark"` on `<html>` and updates `<meta name="theme-color">`; `<html>` has `suppressHydrationWarning` for that. Without JavaScript the site is light. Color token values are unchanged. Scripts that screenshot dark (`shots`, `responsive-check`, `visual-compare`) set the cookie.
 - **Mobile tabbar.** Background `--lamsa-surface-2` (`#f1e5ea` light, `#2c2029` dark) against the page's `--lamsa-bg` (`#f7f0f2` / `#161015`). After the first navigation `Tabbar` sets `data-pop` on the `<nav>` (a DOM attribute, no re-render), so the newly active icon plays `lm-tab-pop` (scale 0.6 → 1, 260ms, `cubic-bezier(0.34, 1.56, 0.64, 1)` = easeOutBack). `prefers-reduced-motion` already switches all animations off. Routing is unchanged.
 - **كل المنتجات and علب الهدايا.** `/products` (and `/products/page/[n]`) is the unfiltered list: `FlagList` with the `all` scope, the same filters, pager and empty state as `/new` and `/sale`; the Proxy checks its pages 2+ (`existence.ts`) and the sitemap lists it. The gift boxes are the category `GIFTS_CATEGORY_SLUG` (`demo-gifts`, `src/config/site.ts`) at `/c/demo-gifts`; `getGiftsEntry()` gives its backend name (fallback «علب الهدايا»), and is `null` (entry hidden) when the category is missing or has no products. Entry points: the first two tiles of Home's "تسوّق حسب القسم", the first tiles of the الأقسام page, and desktop nav links (كل المنتجات first, the gifts link last, in a `<Suspense>` hole so the static header does not wait for the backend).
 - **Home chip row removed.** Home no longer shows the six section chips (جديد، الماركات، مكياج، عناية وعطور، شعر، التخفيضات). They stay on `/new`, `/sale`, `/brands`, `/c/*` as sibling navigation. From Home, `/new` and `/sale` are reached through the rails' "عرض الكل", `/brands` through "كل الماركات", the categories through the tiles, and all of them through the الأقسام tab and the desktop nav.
 - **Brands grid.** Checked at 320 and 360px with 1.5× text and a 60-character Arabic name: no overflow (cards size to their content and wrap), so no change; `e2e/theme-and-entries.spec.ts` keeps a regression test.
+
+## Footer: app badges and social links
+
+One global footer (`src/components/layout/footer.tsx`, part of `SiteShell`, so every page has it). It renders twice and CSS shows one: `.lm-dfoot` from 768px (the prototype `.d-foot`, with a new row above it) and `.lm-mfoot` below 768px (new: the mobile app had no footer). Both contain, in this order: **حمّل تطبيق لمسة** (store badges), **تابعونا** (social icons) and the theme switch.
+
+- **Mobile footer placement.** At the very end of the page content, in the normal flow (not fixed, not sticky): it scrolls with the page. Its bottom padding is `--lamsa-tabbar-h + env(safe-area-inset-bottom) + 20px`, so at the end of any page the last line sits above the fixed tabbar (`.lm-main` has no bottom padding any more; the footer owns that space). Always in the shell, not per page, so every page behaves the same.
+- **Theme switch.** A 44px-tall pill with a visible "المظهر" label and a 2px ink border; inside, a track with both a sun and a moon (20px), an accent thumb under the active one. The accessible name is the action ("المظهر الداكن" / "المظهر الفاتح"). In Settings the label is dropped (the section heading says it).
+
+### Filling in the app store links (when the app is published)
+
+Set these in the production environment (`.env.local` / the deployment's env), then **rebuild** (`NEXT_PUBLIC_*` are inlined at build time):
+
+| Variable                      | Fill in with                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_GOOGLE_PLAY_URL` | the Play Store page, `https://play.google.com/store/apps/details?id=<package>` |
+| `NEXT_PUBLIC_APP_STORE_URL`   | the App Store page, `https://apps.apple.com/app/id<number>`                    |
+
+They are read in `src/config/site.ts` (`appStores`). While a value is empty the badge is shown greyed out with a "قريبًا" tag and is not a link (the section is not hidden). Each badge goes live on its own as soon as its variable is set. Only absolute `http(s)` URLs are accepted; anything else counts as empty.
+
+### Filling in the social links
+
+| Variable                    | Example                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_INSTAGRAM_URL` | `https://instagram.com/<account>`                                               |
+| `NEXT_PUBLIC_FACEBOOK_URL`  | `https://facebook.com/<page>`                                                   |
+| `NEXT_PUBLIC_WHATSAPP_URL`  | `https://wa.me/963944000111` (or just the number, which becomes a `wa.me` link) |
+
+Read in `src/config/site.ts` (`socialLinks`). Unlike the badges, an icon whose URL is empty is **not rendered at all**, and with all three empty the whole "تابعونا" block disappears. Links open in a new tab (`rel="noopener noreferrer"`).
+
+## Home quick shortcuts and the scroller edge fix
+
+- **Shortcuts (mobile only).** Two pill links under the Home search field: "كل المنتجات" (`/products`, `ALL_PRODUCTS_HREF`) and the gift boxes (`GIFTS_HREF`, labelled with the backend category's own name, hidden if the category does not exist, like the desktop nav link). Not shown from 768px: the desktop nav already starts with "كل المنتجات" and ends with the gift boxes. Component: `src/features/catalog/components/home-shortcuts.tsx`.
+- **Edge gap.** The banner carousel, the product rails and the brand row scroll horizontally inside `.lm-pg`'s 14px side padding, so the content scrolling out was cut 14px short of the screen edge (a dead vertical strip next to the screen edge). On mobile they now bleed to the edges (`margin-inline: -14px; padding-inline: 14px; scroll-padding-inline: 14px`), so the first item still sits on the page margin at rest. `e2e/home-footer.spec.ts` checks 360/390/414px: edge to edge, first item at 14px, no horizontal scroll.

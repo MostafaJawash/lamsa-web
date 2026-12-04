@@ -226,3 +226,56 @@ export function GoogleIcon() {
     </svg>
   );
 }
+
+/** Social and store marks (footer). Same 24×24 / `.lm-ic` conventions as the set above. */
+export function InstagramIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" />
+    </Svg>
+  );
+}
+
+export function FacebookIcon(props: IconProps) {
+  return (
+    <Svg {...props} filled>
+      <path d="M14.5 21v-7.5h2.6l.5-3.3h-3.1V8.1c0-1 .5-1.7 1.8-1.7h1.4V3.5c-.4 0-1.4-.2-2.6-.2-2.6 0-4.1 1.6-4.1 4.3v2.6H8.4v3.3H11V21z" />
+    </Svg>
+  );
+}
+
+export function WhatsAppIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 8 19.3z" />
+      <path d="M9.2 8.2c-.3.6-.2 1.6.7 2.9.9 1.3 2 2.1 3.2 2.5.7.2 1.3 0 1.6-.5l.2-.7-1.5-.8-.7.7c-.8-.3-1.6-1.1-2-2l.6-.6-.7-1.5z" />
+    </Svg>
+  );
+}
+
+export function GooglePlayIcon(props: IconProps) {
+  return (
+    <Svg {...props} filled>
+      <path d="M5.5 3.3v17.4L19.8 12z" />
+    </Svg>
+  );
+}
+
+export function AppleIcon(props: IconProps) {
+  return (
+    <Svg {...props} filled>
+      <path d="M16.6 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.8-.4 6.8 1.1 9 .8 1.1 1.6 2.3 2.8 2.3 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.2.9-1.2 1.2-2.4 1.2-2.5-.1 0-2-.8-2-3.2zM14.5 5.7c.6-.8 1.1-1.8.9-2.8-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.7-.9 2.7 1 .1 2-.5 2.6-1.3z" />
+    </Svg>
+  );
+}
+
+export function GiftIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13" />
+      <path d="M12 7C10 7 8 6 8 4.5S10.5 3 12 7c1.5-4 4-2.500 4-1S14 7 12 7z" />
+    </Svg>
+  );
+}
