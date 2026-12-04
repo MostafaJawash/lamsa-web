@@ -10,6 +10,7 @@ import { BagIcon } from "@/components/shared/icons";
 import { PagerLinks } from "@/features/catalog/components/list-results";
 import { OrderRow } from "@/features/orders/components/order-row";
 import { getOrders, ORDERS_PAGE_SIZE } from "@/features/orders/queries";
+import { OrderRealtime } from "@/features/orders/realtime/order-realtime";
 import {
   orderFilters,
   parseOrderFilter,
@@ -75,6 +76,7 @@ export default async function OrdersPage({
   return (
     <PageChrome path={PATH}>
       <AccountShell>
+        <OrderRealtime scope={{ kind: "list" }} />
         {head}
         <nav className="lm-chips" aria-label={t("orders.filters")}>
           {orderFilters.map((item) => (

@@ -189,7 +189,7 @@ The mobile apps call the API directly or through Nginx. They are never in `TRUST
    npm run dev                                         # http://localhost:3000
    ```
 
-   The backend's `CORS_ORIGINS` doesn't matter for the BFF (server-to-server), but leave `http://localhost:3000` in it for tools.
+   The backend's `CORS_ORIGINS` doesn't matter for the BFF's server-to-server calls, but it does for [live order updates](#live-order-updates): the browser opens a WebSocket straight to the backend, which checks the page's `Origin` against `CORS_ORIGINS`. Keep `http://localhost:3000` in it (and any other dev port, e.g. `http://localhost:3001`).
 
 ## Environment variables
 
@@ -200,6 +200,7 @@ The mobile apps call the API directly or through Nginx. They are never in `TRUST
 | `API_BASE_URL`                 | server only | `http://127.0.0.1:8000/api/v1`                                                         |
 | `NEXT_PUBLIC_SITE_URL`         | public      | `http://localhost:3000`                                                                |
 | `NEXT_PUBLIC_MEDIA_BASE_URL`   | public      | `http://127.0.0.1:8000/media`                                                          |
+| `NEXT_PUBLIC_REALTIME_URL`     | public      | empty: no live order updates (`http://127.0.0.1:8000` in development)                  |
 | `WEB_TRUST_PROXY_HEADERS`      | server only | `false` (`true` only behind our Nginx, see _Client IP forwarding_)                     |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | public      | empty: the dev button in development, no Google in production                          |
 | `NEXT_PUBLIC_SUPPORT_PHONE`    | public      | `+49 30 1234567` (optional, "forgot password")                                         |
@@ -642,3 +643,12 @@ Read in `src/config/site.ts` (`socialLinks`). Unlike the badges, an icon whose U
 
 - **Shortcuts (mobile only).** Two pill links under the Home search field: "كل المنتجات" (`/products`, `ALL_PRODUCTS_HREF`) and the gift boxes (`GIFTS_HREF`, labelled with the backend category's own name, hidden if the category does not exist, like the desktop nav link). Not shown from 768px: the desktop nav already starts with "كل المنتجات" and ends with the gift boxes. Component: `src/features/catalog/components/home-shortcuts.tsx`.
 - **Edge gap.** The banner carousel, the product rails and the brand row scroll horizontally inside `.lm-pg`'s 14px side padding, so the content scrolling out was cut 14px short of the screen edge (a dead vertical strip next to the screen edge). On mobile they now bleed to the edges (`margin-inline: -14px; padding-inline: 14px; scroll-padding-inline: 14px`), so the first item still sits on the page margin at rest. `e2e/home-footer.spec.ts` checks 360/390/414px: edge to edge, first item at 14px, no horizontal scroll.
+
+## Live order updates
+
+An enhancement of `/account/orders` and `/account/orders/<id>` (not the confirmation page, which shows no status): when an admin changes an order, its status pill changes at once and the page's server data is refetched, with no reload and no visible "live" indicator.
+
+- **Ticket (BFF):** the browser cannot read the httpOnly session cookie, so `POST /api/realtime/ticket` (`src/app/api/realtime/ticket/route.ts`) reads it, calls the backend's `POST /realtime/ticket` with the Bearer token and returns only `{ticket, expires_in, ws_path, max_connection_seconds}`. The access token never reaches browser JavaScript. The proxy does not run for `/api`, so a stale access cookie answers 401; the page then calls `router.refresh()` (a page request, which the proxy refreshes) and the client asks again.
+- **Socket:** opened directly to the backend (Next.js route handlers cannot hold a WebSocket upgrade) at `NEXT_PUBLIC_REALTIME_URL` + the ticket's `ws_path`. **The site's origin must be in the backend's `CORS_ORIGINS`** (production origin too), otherwise the backend closes the socket with 4403 and the client stops quietly.
+- **Client:** `src/lib/realtime/` (framework-free: fresh ticket per attempt, backoff 1s→30s with jitter; 4401 retry, 4001 reconnect now, 4403/4408 stop, 1013 backoff; resync and every reconnect refetch). `src/features/orders/realtime/`: `<OrderRealtime>` (renders nothing; mounted by the two pages), `LiveStatusPill` (shows the event's Arabic `status_label` until the server data catches up) and a debounced `router.refresh()` that re-runs the (uncached) server components.
+- **Off by default:** with `NEXT_PUBLIC_REALTIME_URL` empty, or if the socket never connects, nothing changes: the pages render and work exactly as before. At most 5 connections per customer (extra tabs/devices evict the oldest, which then stays off until the next page load).

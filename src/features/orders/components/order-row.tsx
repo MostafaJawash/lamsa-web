@@ -5,23 +5,8 @@ import { Amounts } from "@/components/shared/price";
 import { t } from "@/i18n";
 import { formatDate, pluralize } from "@/lib/format";
 
-import { statusTone } from "../status";
+import { LiveStatusPill } from "../realtime/live-status-pill";
 import type { OrderSummary } from "../types";
-
-/** The status pill (prototype `.st`), showing the backend's own label. */
-export function StatusPill({
-  status,
-  label,
-}: {
-  status: string;
-  label: string;
-}) {
-  return (
-    <span className={`lm-st ${statusTone(status)}`} data-status={status}>
-      {label}
-    </span>
-  );
-}
 
 /**
  * One order in the list (prototype `.order-row`): number, date, item count, the totals per
@@ -49,7 +34,11 @@ export function OrderRow({ order }: { order: OrderSummary }) {
           }))}
         />
       </span>
-      <StatusPill status={order.status} label={order.status_label} />
+      <LiveStatusPill
+        orderId={order.id}
+        status={order.status}
+        label={order.status_label}
+      />
     </Link>
   );
 }

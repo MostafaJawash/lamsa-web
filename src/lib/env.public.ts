@@ -27,6 +27,11 @@ export type PublicEnv = {
   NEXT_PUBLIC_MAP_TILE_URL: string;
   /** HTML attribution shown on the map; empty: the OpenStreetMap credit (required by its tile policy). */
   NEXT_PUBLIC_MAP_ATTRIBUTION: string;
+  /**
+   * The backend's origin as the BROWSER reaches it (realtime WebSocket, opened directly,
+   * not through Next.js); its `CORS_ORIGINS` must list this site. Empty: realtime is off.
+   */
+  NEXT_PUBLIC_REALTIME_URL: string;
 };
 
 /** OpenStreetMap's standard tile layer and the credit its usage policy requires. */
@@ -129,6 +134,9 @@ function parsePublicEnv(): PublicEnv {
     NEXT_PUBLIC_WHATSAPP_URL: parseWhatsappUrl(
       process.env.NEXT_PUBLIC_WHATSAPP_URL,
     ),
+    NEXT_PUBLIC_REALTIME_URL: parseOptionalUrl(
+      process.env.NEXT_PUBLIC_REALTIME_URL,
+    ).replace(/\/+$/, ""),
     NEXT_PUBLIC_MAP_TILE_URL: parseTileUrl(
       process.env.NEXT_PUBLIC_MAP_TILE_URL,
     ),

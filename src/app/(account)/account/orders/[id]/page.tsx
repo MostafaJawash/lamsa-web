@@ -17,10 +17,11 @@ import {
   openStreetMapUrl,
 } from "@/features/orders/address-snapshot";
 import { CancelOrder } from "@/features/orders/components/cancel-order";
-import { StatusPill } from "@/features/orders/components/order-row";
 import { OrderTimeline } from "@/features/orders/components/order-timeline";
 import { ReorderButton } from "@/features/orders/components/reorder-button";
 import { getOrder, parseOrderId } from "@/features/orders/queries";
+import { LiveStatusPill } from "@/features/orders/realtime/live-status-pill";
+import { OrderRealtime } from "@/features/orders/realtime/order-realtime";
 import { t } from "@/i18n";
 import { requireUser } from "@/lib/auth/user";
 import { formatDate } from "@/lib/format";
@@ -79,9 +80,14 @@ export default async function OrderPage({
       title={t("orderDetail.title", { id: order.id })}
     >
       <AccountShell>
+        <OrderRealtime scope={{ kind: "order", id: order.id }} />
         <div className="lm-list-head">
           <h1>{t("orderDetail.title", { id: order.id })}</h1>
-          <StatusPill status={order.status} label={order.status_label} />
+          <LiveStatusPill
+            orderId={order.id}
+            status={order.status}
+            label={order.status_label}
+          />
         </div>
         <p className="lm-muted">
           {t("orders.placedOn", {
