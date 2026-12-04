@@ -1,34 +1,53 @@
-import { AppleIcon, GooglePlayIcon } from "@/components/shared/icons";
 import { appStores } from "@/config/site";
 import { t } from "@/i18n";
 
 type Stores = { googlePlay: string; appStore: string };
 
+/**
+ * The stores' own, unmodified badge images (public/brand, see public/brand/README.md).
+ * Google Play: the Arabic badge; App Store: Apple's badge (it has no Arabic version).
+ */
+const BADGES = {
+  googlePlay: {
+    src: "/brand/google-play-badge-ar.png",
+    width: 646,
+    height: 250,
+    alt: "Google Play",
+    className: "lm-store-gp",
+  },
+  appStore: {
+    src: "/brand/app-store-badge.svg",
+    width: 120,
+    height: 40,
+    alt: "App Store",
+    className: "lm-store-as",
+  },
+} as const;
+
 function Badge({
   href,
-  icon,
-  kicker,
-  name,
+  badge,
 }: {
   href: string;
-  icon: React.ReactNode;
-  kicker: string;
-  name: string;
+  badge: (typeof BADGES)[keyof typeof BADGES];
 }) {
-  const body = (
-    <>
-      {icon}
-      <span className="lm-store-text">
-        <small>{kicker}</small>
-        <b dir="ltr">{name}</b>
-      </span>
-    </>
+  const image = (
+    // eslint-disable-next-line @next/next/no-img-element -- the official badge file, shown as is
+    <img
+      src={badge.src}
+      width={badge.width}
+      height={badge.height}
+      alt={badge.alt}
+      className={`lm-store-img ${badge.className}`}
+      draggable={false}
+    />
   );
-  // Not published yet: visibly disabled, labelled "قريبًا", and not a link.
+  // Not published yet: the whole badge image is greyed out (the file itself is untouched)
+  // and a separate "قريبًا" label sits under it; it is not a link.
   if (!href) {
     return (
       <span className="lm-store lm-store-soon" aria-disabled="true">
-        {body}
+        {image}
         <em className="lm-store-tag">{t("footer.soon")}</em>
       </span>
     );
@@ -40,33 +59,23 @@ function Badge({
       target="_blank"
       rel="noopener noreferrer"
     >
-      {body}
+      {image}
     </a>
   );
 }
 
 /**
- * "Download the app": two store badges. A badge whose URL is empty (config/site.ts
- * `appStores`, from NEXT_PUBLIC_GOOGLE_PLAY_URL / NEXT_PUBLIC_APP_STORE_URL) shows as
- * "قريبًا" instead of hiding, so visitors see the app is coming.
+ * "Download the app": the two official store badges. A badge whose URL is empty
+ * (config/site.ts `appStores`, from NEXT_PUBLIC_GOOGLE_PLAY_URL / NEXT_PUBLIC_APP_STORE_URL)
+ * shows as "قريبًا" instead of hiding, so visitors see the app is coming.
  */
 export function AppDownload({ stores = appStores }: { stores?: Stores }) {
   return (
     <section className="lm-foot-block" aria-label={t("footer.appTitle")}>
       <h2 className="lm-foot-title">{t("footer.appTitle")}</h2>
       <div className="lm-stores">
-        <Badge
-          href={stores.googlePlay}
-          icon={<GooglePlayIcon />}
-          kicker={t("footer.googlePlayKicker")}
-          name="Google Play"
-        />
-        <Badge
-          href={stores.appStore}
-          icon={<AppleIcon />}
-          kicker={t("footer.appStoreKicker")}
-          name="App Store"
-        />
+        <Badge href={stores.googlePlay} badge={BADGES.googlePlay} />
+        <Badge href={stores.appStore} badge={BADGES.appStore} />
       </div>
     </section>
   );

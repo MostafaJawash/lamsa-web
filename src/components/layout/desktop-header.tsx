@@ -2,13 +2,14 @@ import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { BagIcon, HeartIcon, SearchIcon } from "@/components/shared/icons";
+import { CartIcon, HeartIcon, SearchIcon } from "@/components/shared/icons";
 import { Wordmark } from "@/components/shared/wordmark";
 import { t } from "@/i18n";
 
 import { AccountEntry, AccountEntryLive } from "./account-entry";
 import { BadgeLive } from "./badge-live";
 import { DesktopNav } from "./desktop-nav";
+import { HeaderThemeToggle } from "./theme-toggle";
 
 /**
  * Prototype `desktop()` header: `.d-bar` (logo, search, icons) and `.d-nav`.
@@ -38,22 +39,16 @@ export function DesktopHeader() {
           </button>
         </Form>
         <div className="lm-dicons">
-          <Link
-            href="/favorites"
-            className="lm-icon-btn"
-            aria-label={t("layout.favorites")}
-          >
+          <Link href="/favorites" className="lm-icon-btn lm-stack">
             <HeartIcon />
+            <span>{t("layout.favorites")}</span>
             <Suspense fallback={null}>
               <BadgeLive kind="favorites" />
             </Suspense>
           </Link>
-          <Link
-            href="/cart"
-            className="lm-icon-btn"
-            aria-label={t("layout.cart")}
-          >
-            <BagIcon />
+          <Link href="/cart" className="lm-icon-btn lm-stack">
+            <CartIcon />
+            <span>{t("layout.cart")}</span>
             <Suspense fallback={null}>
               <BadgeLive kind="cart" />
             </Suspense>
@@ -61,6 +56,7 @@ export function DesktopHeader() {
           <Suspense fallback={<AccountEntry firstName={null} />}>
             <AccountEntryLive />
           </Suspense>
+          <HeaderThemeToggle />
         </div>
       </div>
       <DesktopNav />

@@ -23,7 +23,7 @@ export function AccountEntry({
   return (
     <Link
       href={firstName ? "/account" : "/login"}
-      className="lm-icon-btn lm-acct"
+      className="lm-icon-btn lm-stack lm-acct"
     >
       <UserIcon />
       <span>{firstName ?? t("layout.login")}</span>

@@ -4,7 +4,10 @@ import { resolve } from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { ThemeToggle } from "@/components/layout/theme-toggle";
+import {
+  HeaderThemeToggle,
+  ThemeToggle,
+} from "@/components/layout/theme-toggle";
 
 const css = readFileSync(
   resolve(import.meta.dirname, "../src/app/globals.css"),
@@ -20,6 +23,33 @@ const px = (block: string, prop: string) =>
 
 beforeEach(() => {
   document.documentElement.removeAttribute("data-theme");
+});
+
+describe("header theme toggle", () => {
+  it("shows the icon of the NEXT theme: moon in light, sun in dark, every time", () => {
+    render(<HeaderThemeToggle />);
+    const button = screen.getByTestId("theme-toggle");
+    expect(button).toHaveTextContent("الثيم");
+    for (let i = 0; i < 3; i++) {
+      // Light now: the moon (tap goes dark).
+      expect(button).toHaveAttribute("data-next", "dark");
+      expect(button).toHaveAttribute("aria-label", "المظهر الداكن");
+      expect(button.querySelector(".lm-ic path")?.getAttribute("d")).toMatch(
+        /^M20 14.5/,
+      );
+      fireEvent.click(button);
+      expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+      // Dark now: the sun (tap goes light).
+      expect(button).toHaveAttribute("data-next", "light");
+      expect(button).toHaveAttribute("aria-label", "المظهر الفاتح");
+      expect(button.querySelector(".lm-ic circle")).not.toBeNull();
+      fireEvent.click(button);
+      expect(document.documentElement).not.toHaveAttribute(
+        "data-theme",
+        "dark",
+      );
+    }
+  });
 });
 
 describe("theme toggle visibility", () => {

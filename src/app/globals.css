@@ -278,16 +278,41 @@
     background: var(--lamsa-surface-2);
   }
   /*
-   * Header account entry: the label keeps the width of "تسجيل الدخول" (80.6px at 14px),
+   * Header icon buttons: icon over a small label (44px tall, the tap-target minimum, same
+   * as the search field, so the header row doesn't grow). Count badges sit on the icon.
+   */
+  .lm-icon-btn.lm-stack {
+    flex-direction: column;
+    gap: 1px;
+    height: 44px;
+    min-width: 52px;
+    padding: 0 4px;
+    font-size: 11px;
+    line-height: 1.2;
+    color: var(--lamsa-ink);
+  }
+  .lm-icon-btn.lm-stack > span {
+    white-space: nowrap;
+  }
+  .lm-icon-btn.lm-stack .lm-badge {
+    top: 2px;
+    inset-inline-start: calc(50% + 2px);
+  }
+  .lm-theme-icon {
+    font-family: inherit;
+    color: var(--lamsa-ink);
+  }
+  /*
+   * Header account entry: the label keeps the width of "تسجيل الدخول" (about 63px at 11px, 74px with slack),
    * so the streamed first name never moves the header (CLS 0); long names get "…".
    */
   .lm-acct span {
     display: inline-block;
-    inline-size: 81px;
+    inline-size: 74px;
+    text-align: center;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    text-align: start;
   }
   /* The unread count next to the "الإشعارات" link of the account navigation. */
   .lm-inline-badge {
@@ -400,17 +425,21 @@
     margin-top: 32px;
     align-items: center;
   }
+  /* App badges + social icons: one centred block (heading, badges, then "تابعونا"). */
   .lm-foot-extras {
     flex-basis: 100%;
     display: flex;
-    flex-wrap: wrap;
-    gap: 18px 48px;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding-bottom: 6px;
   }
   .lm-foot-block {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
   }
   .lm-foot-title {
     margin: 0;
@@ -422,51 +451,44 @@
   .lm-stores {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 10px;
   }
+  /* The official badge images are used as they are: no recolouring, aspect ratio kept. */
   .lm-store {
     position: relative;
     display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 48px;
-    padding: 6px 16px;
-    border-radius: 12px;
-    background: var(--lamsa-ink);
-    color: var(--lamsa-bg);
-  }
-  a.lm-store:hover {
-    background: var(--lamsa-accent);
-    color: var(--lamsa-accent-ink);
-  }
-  .lm-store .lm-ic {
-    width: 24px;
-    height: 24px;
-  }
-  .lm-store-text {
-    display: flex;
     flex-direction: column;
-    line-height: 1.25;
-    text-align: start;
+    align-items: center;
+    gap: 6px;
+    border-radius: 8px;
   }
-  .lm-store-text small {
-    font-size: 11px;
-    opacity: 0.8;
+  .lm-store-img {
+    display: block;
+    width: auto;
+    object-fit: contain;
   }
-  .lm-store-text b {
-    font-size: 15px;
-    font-weight: 600;
-    text-align: start;
+  /* Google's file has built-in clear space, so it is drawn taller than Apple's. */
+  .lm-store-gp {
+    height: 64px;
   }
+  .lm-store-as {
+    height: 44px;
+    margin-block: 10px;
+  }
+  a.lm-store:hover .lm-store-img {
+    opacity: 0.85;
+  }
+  /* "قريبًا": the whole image is greyed out; the label is separate. */
   .lm-store-soon {
-    background: var(--lamsa-surface-2);
-    color: var(--lamsa-muted);
-    border: 1px dashed var(--lamsa-line);
     cursor: not-allowed;
   }
+  .lm-store-soon .lm-store-img {
+    filter: grayscale(1);
+    opacity: 0.5;
+  }
   .lm-store-tag {
-    margin-inline-start: 4px;
-    padding: 2px 8px;
+    padding: 2px 10px;
     border-radius: 999px;
     background: var(--lamsa-accent-soft);
     color: var(--lamsa-accent);
@@ -476,7 +498,8 @@
   }
   .lm-social {
     display: flex;
-    gap: 10px;
+    justify-content: center;
+    gap: 14px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -484,22 +507,24 @@
   .lm-social a {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1px solid var(--lamsa-line);
-    background: var(--lamsa-surface);
-    color: var(--lamsa-ink);
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    transition: transform 0.15s;
   }
   .lm-social a:hover {
-    border-color: var(--lamsa-accent);
-    color: var(--lamsa-accent);
+    transform: translateY(-2px);
+  }
+  .lm-social img {
+    display: block;
+    width: 40px;
+    height: 40px;
   }
   /* Mobile footer: end of the page content; its bottom padding clears the fixed tabbar. */
   .lm-mfoot {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 22px;
     padding: 26px 14px
       calc(var(--lamsa-tabbar-h) + env(safe-area-inset-bottom) + 20px);
@@ -507,12 +532,16 @@
     border-top: 1px solid var(--lamsa-line);
     background: var(--lamsa-surface);
   }
+  .lm-mfoot .lm-foot-extras {
+    width: 100%;
+    padding-bottom: 0;
+  }
   .lm-mfoot .lm-stores {
-    display: grid;
     width: 100%;
   }
   .lm-mfoot-copy {
     margin: 0;
+    text-align: center;
     font-size: 13px;
     color: var(--lamsa-muted);
   }
@@ -616,7 +645,7 @@
     inset-inline-start: calc(50% + 4px);
   }
   /*
-   * Theme toggle (footer, mobile footer, account settings). A labelled switch: sun and
+   * Theme switch (account settings; the header has the icon button, .lm-theme-icon). A labelled switch: sun and
    * moon always visible on a 2px ink-bordered track, the accent thumb under the active
    * one. 44px tall (the tap-target minimum), icons 20px.
    */

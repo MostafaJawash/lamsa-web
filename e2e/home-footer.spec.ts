@@ -196,14 +196,8 @@ test.describe("footer: desktop", () => {
     await expect(footer.locator(".lm-social")).toHaveCount(0);
     await expect(page.locator(".lm-mfoot")).toBeHidden();
 
-    const toggle = footer.getByTestId("theme-toggle");
-    await expect(toggle).toContainText("المظهر");
-    const box = await toggle.boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(44);
-    expect(box!.width).toBeGreaterThanOrEqual(120);
-    expect(
-      await toggle.locator(".lm-tt-track .lm-ic").first().boundingBox(),
-    ).toMatchObject({ width: 20, height: 20 });
+    // The theme toggle lives in the header now, not the footer.
+    await expect(footer.getByTestId("theme-toggle")).toHaveCount(0);
   });
 });
 
@@ -238,18 +232,16 @@ test.describe("footer: mobile", () => {
       if (scrollable) expect(after).toBeLessThan(before);
       else expect(after).toBe(before);
 
-      // Content: both "coming soon" badges and the labelled theme switch.
+      // Content: both "coming soon" badges.
       await expect(footer.locator(".lm-store-soon")).toHaveCount(2);
-      await expect(footer.getByTestId("theme-toggle")).toBeVisible();
+      await expect(footer.getByTestId("theme-toggle")).toHaveCount(0);
       await expect(footer.locator(".lm-social")).toHaveCount(0);
 
       // At the end of the page everything (down to the copyright line) is above the
       // tabbar and the footer is the last thing in the page content.
       const tabbar = (await page.locator(".lm-tabbar").boundingBox())!;
       const copy = (await footer.locator(".lm-mfoot-copy").boundingBox())!;
-      const toggle = (await footer.getByTestId("theme-toggle").boundingBox())!;
       expect(copy.y + copy.height).toBeLessThanOrEqual(tabbar.y);
-      expect(toggle.y + toggle.height).toBeLessThanOrEqual(tabbar.y);
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -263,44 +255,24 @@ test.describe("footer: mobile", () => {
     });
   }
 
-  test("the mobile theme switch works and survives a reload", async ({
+  test("the mobile header toggle works, shows the next theme's icon and survives a reload", async ({
     page,
   }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    const toggle = page.locator("footer.lm-mfoot").getByTestId("theme-toggle");
-    await scrollToEnd(page);
-    const box = (await toggle.boundingBox())!;
-    expect(box.height).toBeGreaterThanOrEqual(44);
+    const toggle = page.locator("header.lm-mhead").getByTestId("theme-toggle");
+    await expect(toggle).toBeVisible();
+    expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(toggle).toHaveAttribute("data-next", "dark"); // light: moon
     await toggle.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveAttribute("data-next", "light"); // dark: sun
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await page.locator("footer.lm-mfoot").getByTestId("theme-toggle").click();
+    await page.locator("header.lm-mhead").getByTestId("theme-toggle").click();
     await expect(page.locator("html")).not.toHaveAttribute(
       "data-theme",
       "dark",
     );
-  });
-
-  test("the toggle's thumb sits under the active mark (sun, then moon)", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    const toggle = page.locator("footer.lm-mfoot").getByTestId("theme-toggle");
-    await scrollToEnd(page);
-    const x = async (selector: string) =>
-      (await toggle.locator(selector).first().boundingBox())!.x;
-    const sunX = (await toggle.locator(".lm-ic").first().boundingBox())!.x;
-    const moonX = (await toggle.locator(".lm-ic").last().boundingBox())!.x;
-    // RTL: the sun is at the inline start (right), the moon at the end (left).
-    expect(sunX).toBeGreaterThan(moonX);
-    const light = await x(".lm-tt-thumb");
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await page.waitForTimeout(300);
-    expect(await x(".lm-tt-thumb")).toBeLessThan(light);
   });
 });

@@ -38,24 +38,24 @@ test.describe("theme: light by default, dark only by choice", () => {
     ).toBe(true);
   });
 
-  test("the footer toggle switches to dark, remembers it, and back", async ({
+  test("the header toggle switches to dark, remembers it, and back", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    const toggle = page.locator("footer [data-testid=theme-toggle]:visible");
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    const toggle = page.locator("header [data-testid=theme-toggle]:visible");
+    await expect(toggle).toHaveAttribute("data-next", "dark");
     await toggle.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect(await rgb(page, "body")).toBe("rgb(22, 16, 21)"); // --lamsa-bg, dark
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveAttribute("data-next", "light");
 
     // A reload (no flash: the head script applies it before paint).
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
-    await page.locator("footer [data-testid=theme-toggle]:visible").click();
+    await page.locator("header [data-testid=theme-toggle]:visible").click();
     await expect(page.locator("html")).not.toHaveAttribute(
       "data-theme",
       "dark",

@@ -1,5 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// The e2e servers must not pick up the social URLs of a developer's .env.local (a set
+// variable, even an empty one, wins over the file): the tests assert the "no URL" state.
+for (const name of [
+  "NEXT_PUBLIC_INSTAGRAM_URL",
+  "NEXT_PUBLIC_FACEBOOK_URL",
+  "NEXT_PUBLIC_WHATSAPP_URL",
+]) {
+  process.env[name] = "";
+}
+
 const PORT = 3100;
 const DOWN_PORT = 3101;
 const DEV_PORT = 3102;

@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -19,8 +22,19 @@ describe("app download badges", () => {
     soon.forEach((badge) =>
       expect(badge).toHaveAttribute("aria-disabled", "true"),
     );
-    expect(container).toHaveTextContent("Google Play");
-    expect(container).toHaveTextContent("App Store");
+    // The official badge images, greyed out as a whole (CSS), with a separate label.
+    expect(screen.getByAltText("Google Play")).toHaveAttribute(
+      "src",
+      "/brand/google-play-badge-ar.png",
+    );
+    expect(screen.getByAltText("App Store")).toHaveAttribute(
+      "src",
+      "/brand/app-store-badge.svg",
+    );
+    soon.forEach((badge) => {
+      expect(badge.querySelector("img")).not.toBeNull();
+      expect(badge.querySelector(".lm-store-tag")).toHaveTextContent("قريبًا");
+    });
   });
 
   it("turns a badge into a real link once its URL is set; the other stays disabled", () => {
@@ -30,7 +44,7 @@ describe("app download badges", () => {
     );
     const link = screen.getByRole("link");
     expect(link).toHaveAttribute("href", url);
-    expect(link).toHaveTextContent("Google Play");
+    expect(link).toHaveAccessibleName("Google Play");
     expect(link).not.toHaveTextContent("قريبًا");
     expect(screen.getAllByText("قريبًا")).toHaveLength(1);
     expect(container.querySelectorAll(".lm-store-soon")).toHaveLength(1);
@@ -91,7 +105,9 @@ describe("social links", () => {
     links.forEach((a) => {
       expect(a).toHaveAttribute("target", "_blank");
       expect(a).toHaveAttribute("rel", expect.stringContaining("noopener"));
-      expect(a.querySelector("svg")).not.toBeNull();
+      expect(a.querySelector("img")?.getAttribute("src")).toMatch(
+        /^\/brand\/.+\.(svg|png)$/,
+      );
     });
   });
 });
@@ -116,5 +132,41 @@ describe("env parsing of the new constants", () => {
     );
     expect(parseWhatsappUrl("")).toBe("");
     expect(parseWhatsappUrl("javascript:1")).toBe("");
+  });
+});
+
+describe("footer centring", () => {
+  const css = readFileSync(
+    resolve(import.meta.dirname, "../src/app/globals.css"),
+    "utf8",
+  );
+  const rule = (selector: string) =>
+    new RegExp(`\n  ${selector.replace(/[.]/g, "\.")} \{([^}]*)\}`).exec(
+      css,
+    )?.[1] ?? "";
+
+  it("the brand files exist and badges are not recoloured", () => {
+    for (const f of [
+      "google-play-badge-ar.png",
+      "app-store-badge.svg",
+      "instagram.png",
+      "facebook.png",
+      "whatsapp.svg",
+    ]) {
+      expect(() =>
+        readFileSync(resolve(import.meta.dirname, "../public/brand", f)),
+      ).not.toThrow();
+    }
+    expect(rule(".lm-store-soon .lm-store-img")).toMatch(/grayscale/);
+    expect(rule(".lm-store-img")).toMatch(/width:\s*auto/);
+  });
+
+  it("centres the app + social block, its headings and its rows", () => {
+    expect(rule(".lm-foot-extras")).toMatch(/flex-direction:\s*column/);
+    expect(rule(".lm-foot-extras")).toMatch(/align-items:\s*center/);
+    expect(rule(".lm-foot-block")).toMatch(/align-items:\s*center/);
+    expect(rule(".lm-stores")).toMatch(/justify-content:\s*center/);
+    expect(rule(".lm-social")).toMatch(/justify-content:\s*center/);
+    expect(rule(".lm-mfoot")).toMatch(/align-items:\s*center/);
   });
 });

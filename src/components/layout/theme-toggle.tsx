@@ -23,13 +23,36 @@ function subscribe(onChange: () => void) {
  * truth the static HTML was drawn with; the real theme, which the head script set before
  * paint, is read right after hydration.
  */
-export function ThemeToggle({ showLabel = true }: { showLabel?: boolean }) {
-  const theme = useSyncExternalStore<Theme>(
-    subscribe,
-    currentTheme,
-    () => "light",
+function useTheme(): Theme {
+  return useSyncExternalStore<Theme>(subscribe, currentTheme, () => "light");
+}
+
+/**
+ * Header variant: icon over a small "الثيم" label, styled like the other header icon
+ * buttons. The icon shows what a tap switches TO (moon in light, sun in dark); the
+ * accessible name is that action too.
+ */
+export function HeaderThemeToggle() {
+  const dark = useTheme() === "dark";
+  const action = t(dark ? "theme.switchToLight" : "theme.switchToDark");
+  return (
+    <button
+      type="button"
+      className="lm-icon-btn lm-stack lm-theme-icon"
+      data-testid="theme-toggle"
+      data-next={dark ? "light" : "dark"}
+      aria-label={action}
+      title={action}
+      onClick={() => setTheme(dark ? "light" : "dark")}
+    >
+      {dark ? <SunIcon /> : <MoonIcon />}
+      <span aria-hidden="true">{t("theme.short")}</span>
+    </button>
   );
-  const dark = theme === "dark";
+}
+
+export function ThemeToggle({ showLabel = true }: { showLabel?: boolean }) {
+  const dark = useTheme() === "dark";
   return (
     <button
       type="button"

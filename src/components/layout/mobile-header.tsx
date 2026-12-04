@@ -5,6 +5,7 @@ import { Wordmark } from "@/components/shared/wordmark";
 import { t } from "@/i18n";
 
 import { BackButton } from "./back-button";
+import { HeaderThemeToggle } from "./theme-toggle";
 
 /**
  * Prototype `mobile()` header (`.m-head`): the logo on home (`title` null), otherwise the
@@ -19,12 +20,9 @@ export function MobileHeaderBar({
   isRoot: boolean;
 }) {
   const search = (
-    <Link
-      href="/search"
-      className="lm-icon-btn"
-      aria-label={t("layout.search")}
-    >
+    <Link href="/search" className="lm-icon-btn lm-stack">
       <SearchIcon />
+      <span>{t("layout.search")}</span>
     </Link>
   );
   if (title === null) {
@@ -34,6 +32,7 @@ export function MobileHeaderBar({
           <Wordmark />
         </Link>
         <span className="sp" />
+        <HeaderThemeToggle />
         {search}
       </header>
     );
