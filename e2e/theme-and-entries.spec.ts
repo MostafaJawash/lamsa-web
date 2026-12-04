@@ -197,7 +197,7 @@ test.describe("Home chip row removed; its pages stay reachable", () => {
     await expect(page.locator(".lm-chips:visible")).toHaveCount(0);
 
     await page
-      .getByRole("region", { name: "وصل حديثًا" })
+      .getByRole("region", { name: "وصل حديثاً" })
       .getByRole("link", { name: "عرض الكل" })
       .click();
     await expect(page).toHaveURL(/\/new$/);

@@ -309,7 +309,10 @@ export function ProductPurchase({
                             }
                           >
                             <span className="lm-num" dir="ltr">
-                              {formatPrice(target.current_price, product.currency)}
+                              {formatPrice(
+                                target.current_price,
+                                product.currency,
+                              )}
                             </span>
                           </small>
                         ) : null}

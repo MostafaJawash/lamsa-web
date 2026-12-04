@@ -149,7 +149,7 @@ async function loadBrands(): Promise<Loaded<Brand[]>> {
 
 const noItems = (items: readonly unknown[]): boolean => items.length === 0;
 
-/** Newest products flagged "new" (home rail "وصل حديثًا"). */
+/** Newest products flagged "new" (home rail "وصل حديثاً"). */
 export function getNewArrivals(): Promise<QueryResult<ProductCard[]>> {
   return safeQuery("new-arrivals", loadNewArrivals, noItems);
 }

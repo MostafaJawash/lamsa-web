@@ -100,7 +100,8 @@ export function productJsonLd(product: ProductDetail): JsonLd {
     : product.image
       ? [product.image.large]
       : [];
-  const status = product.stock_status ?? (product.in_stock ? "in_stock" : "out");
+  const status =
+    product.stock_status ?? (product.in_stock ? "in_stock" : "out");
   const offers: JsonLd = {
     "@type": "Offer",
     priceCurrency: product.currency,

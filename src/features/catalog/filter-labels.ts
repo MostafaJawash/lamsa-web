@@ -46,10 +46,29 @@ export function filterChips(
       preset && preset !== "custom"
         ? t(PRESET_LABEL[preset])
         : min && max
-          ? t("list.priceBetween", { min: money(min, (value(filters, "price_currency") ?? "SYP") as "SYP" | "USD"), max: money(max, (value(filters, "price_currency") ?? "SYP") as "SYP" | "USD") })
+          ? t("list.priceBetween", {
+              min: money(
+                min,
+                (value(filters, "price_currency") ?? "SYP") as "SYP" | "USD",
+              ),
+              max: money(
+                max,
+                (value(filters, "price_currency") ?? "SYP") as "SYP" | "USD",
+              ),
+            })
           : min
-            ? t("list.priceFrom", { min: money(min, (value(filters, "price_currency") ?? "SYP") as "SYP" | "USD") })
-            : t("list.priceTo", { max: money(max ?? "0", (value(filters, "price_currency") ?? "SYP") as "SYP" | "USD") });
+            ? t("list.priceFrom", {
+                min: money(
+                  min,
+                  (value(filters, "price_currency") ?? "SYP") as "SYP" | "USD",
+                ),
+              })
+            : t("list.priceTo", {
+                max: money(
+                  max ?? "0",
+                  (value(filters, "price_currency") ?? "SYP") as "SYP" | "USD",
+                ),
+              });
     const remove: FilterPair[] = [];
     if (min) remove.push(["min_price", min]);
     if (max) remove.push(["max_price", max]);

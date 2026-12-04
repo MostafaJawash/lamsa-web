@@ -225,7 +225,7 @@ test.describe("guest favorites", () => {
   }) => {
     await page.goto("/");
     const heart = page
-      .getByRole("region", { name: "وصل حديثًا" })
+      .getByRole("region", { name: "وصل حديثاً" })
       .locator("button.lm-fav")
       .first();
     const id = await heart.getAttribute("data-product-id");

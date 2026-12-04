@@ -25,7 +25,7 @@ test.describe("home with data", () => {
 
     await expect(page.locator(".lm-banner").first()).toBeVisible();
 
-    const newRail = page.getByRole("region", { name: "وصل حديثًا" });
+    const newRail = page.getByRole("region", { name: "وصل حديثاً" });
     await expect(newRail.locator(".lm-card").first()).toBeVisible();
     await expect(
       newRail.getByRole("link", { name: "عرض الكل" }),
@@ -60,7 +60,7 @@ test.describe("home with data", () => {
   }) => {
     await page.goto("/");
     const card = page
-      .getByRole("region", { name: "وصل حديثًا" })
+      .getByRole("region", { name: "وصل حديثاً" })
       .locator(".lm-card")
       .first();
     await expect(card.locator(".lm-card-link")).toHaveAttribute(

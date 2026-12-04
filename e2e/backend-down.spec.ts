@@ -30,7 +30,7 @@ test("home still renders with fallbacks when the backend is unreachable", async 
   );
 
   // Rails keep their header, show the empty state, and no "عرض الكل".
-  const newRail = page.getByRole("region", { name: "وصل حديثًا" });
+  const newRail = page.getByRole("region", { name: "وصل حديثاً" });
   await expect(newRail).toContainText("سنضيف منتجات جديدة قريبًا");
   await expect(newRail.getByRole("link", { name: "عرض الكل" })).toHaveCount(0);
   const saleRail = page.getByRole("region", { name: "عروض لفترة محدودة" });
