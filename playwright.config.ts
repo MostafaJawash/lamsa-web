@@ -6,6 +6,10 @@ for (const name of [
   "NEXT_PUBLIC_INSTAGRAM_URL",
   "NEXT_PUBLIC_FACEBOOK_URL",
   "NEXT_PUBLIC_WHATSAPP_URL",
+  // Live order updates keep a connection busy, so `networkidle` waits time out. This only
+  // reaches servers that read the variable at run time (the `next dev` projects): the
+  // production build has it inlined, so build with it empty (see the README).
+  "NEXT_PUBLIC_REALTIME_URL",
 ]) {
   process.env[name] = "";
 }

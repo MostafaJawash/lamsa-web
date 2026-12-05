@@ -358,7 +358,7 @@ test.describe("reorder", () => {
     await expect(page.locator(".lm-toast").first()).toContainText("أعدنا");
     await expect(page.locator(".lm-toast").first()).toContainText("إلى سلتك");
     await expect(
-      page.locator('.lm-dicons a[aria-label="السلة"] .lm-badge'),
+      page.locator('.lm-dicons a[href="/cart"] .lm-badge'),
     ).toHaveText("3");
     const cart = await call<{ lines: unknown[]; items_count: number }>(
       "GET",

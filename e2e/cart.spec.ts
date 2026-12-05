@@ -29,8 +29,10 @@ const SHAMPOO = "/p/demo-argan-shampoo"; // simple, 3.95
 const SERUM = "/p/demo-vitamin-c-serum"; // simple, on sale
 const LIPSTICK = "/p/demo-velvet-lipstick"; // variable
 
+// The header links carry a visible label (no aria-label), so match them by href.
+const HREF = { السلة: "/cart", المفضلة: "/favorites" } as const;
 const desktopBadge = (page: Page, label: "السلة" | "المفضلة") =>
-  page.locator(`.lm-dicons a[aria-label="${label}"] .lm-badge`);
+  page.locator(`.lm-dicons a[href="${HREF[label]}"] .lm-badge`);
 const lines = (page: Page) => page.locator(".lm-line:visible");
 const summary = (page: Page) => page.locator(".lm-summary:visible");
 

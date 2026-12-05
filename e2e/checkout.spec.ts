@@ -101,7 +101,7 @@ test.describe("full checkout", () => {
     await expect(totalsRow(page)).toContainText(price(totals.SYP!, "SYP"));
     // The badge follows the emptied cart without a reload.
     await expect(
-      page.locator('.lm-dicons a[aria-label="السلة"] .lm-badge'),
+      page.locator('.lm-dicons a[href="/cart"] .lm-badge'),
     ).toHaveCount(0);
 
     const order = await orderOf(who.token, id);

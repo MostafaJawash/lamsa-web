@@ -232,6 +232,12 @@ The mobile apps call the API directly or through Nginx. They are never in `TRUST
 
 Before every commit: `npm run lint && npm run typecheck && npm run test && npm run build && npm run audit`.
 
+**Building for e2e:** `NEXT_PUBLIC_*` values are inlined at build time, so `playwright.config.ts` cannot blank them for a build that already exists. The footer specs (`home-footer.spec.ts`) assert the "no social URL" state, so if your `.env.local` sets the social links, build with those three empty before `npm run test:e2e`. Also empty `NEXT_PUBLIC_REALTIME_URL`: with live order updates on, the order pages keep a connection busy and the specs that wait for `networkidle` (`orders.spec.ts`) time out (in a shell where an empty assignment is kept, such as Git Bash; PowerShell's `$env:X = ""` removes the variable instead):
+
+```bash
+NEXT_PUBLIC_INSTAGRAM_URL= NEXT_PUBLIC_FACEBOOK_URL= NEXT_PUBLIC_WHATSAPP_URL= NEXT_PUBLIC_REALTIME_URL= npm run build
+```
+
 ## Regenerating the API types
 
 With the backend running at `http://127.0.0.1:8000`:
