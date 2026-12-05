@@ -17,6 +17,7 @@ import {
   HomeBanners,
 } from "@/features/banners/components/home-banners";
 import {
+  BestSellersSection,
   BrandsSection,
   CategoryTilesSection,
   NewArrivalsSection,
@@ -72,6 +73,19 @@ export default function HomePage() {
           }
         >
           <NewArrivalsSection currentPath={HOME_PATH} />
+        </Suspense>
+      </SectionBoundary>
+
+      {/* Hidden entirely when empty or failed (no empty state, no "عرض الكل"). */}
+      <SectionBoundary fallback={null}>
+        <Suspense
+          fallback={
+            <Section title={t("home.bestSellers")}>
+              <RailSkeleton />
+            </Section>
+          }
+        >
+          <BestSellersSection currentPath={HOME_PATH} />
         </Suspense>
       </SectionBoundary>
 

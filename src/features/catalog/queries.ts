@@ -97,6 +97,22 @@ async function loadOnSale(): Promise<Loaded<ProductCard[]>> {
   });
 }
 
+/** Home "الأكثر مبيعًا": the backend ranks (pinned, sales, newest) and caps; no pagination. */
+export const BEST_SELLERS_LIMIT = 8;
+
+async function loadBestSellers(): Promise<Loaded<ProductCard[]>> {
+  "use cache";
+  cacheTag("products");
+  return settle(PRODUCTS_LIFE, () =>
+    unwrap(
+      publicApi.GET("/products/best-sellers", {
+        params: { query: { limit: BEST_SELLERS_LIMIT } },
+        signal: pageTimeout(),
+      }),
+    ),
+  );
+}
+
 export type CategoryTile = {
   id: number;
   name: string;
@@ -157,6 +173,11 @@ export function getNewArrivals(): Promise<QueryResult<ProductCard[]>> {
 /** Products on sale (home rail "عروض لفترة محدودة"). */
 export function getOnSale(): Promise<QueryResult<ProductCard[]>> {
   return safeQuery("on-sale", loadOnSale, noItems);
+}
+
+/** Best sellers in the backend's order (home rail "الأكثر مبيعًا"). */
+export function getBestSellers(): Promise<QueryResult<ProductCard[]>> {
+  return safeQuery("best-sellers", loadBestSellers, noItems);
 }
 
 /** Top-level categories that have products, each with a cover image. */

@@ -16,6 +16,7 @@ import { t } from "@/i18n";
 
 import { getGiftsEntry } from "../gifts";
 import {
+  getBestSellers,
   getBrands,
   getCategoryTiles,
   getNewArrivals,
@@ -69,6 +70,32 @@ export function NewArrivalsSection({ currentPath }: { currentPath: string }) {
 
 export function OnSaleSection({ currentPath }: { currentPath: string }) {
   return <ProductRailSection kind="sale" currentPath={currentPath} />;
+}
+
+/**
+ * "الأكثر مبيعًا": the same rail and card as the other rows, in the backend's order. The
+ * endpoint has no pagination, so there is no "عرض الكل"; hidden when empty or failed.
+ */
+export async function BestSellersSection({
+  currentPath,
+}: {
+  currentPath: string;
+}) {
+  const result = await getBestSellers();
+  if (result.status !== "ok") return null;
+  return (
+    <Section title={t("home.bestSellers")}>
+      <div className="lm-rail">
+        {result.data.map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            currentPath={currentPath}
+          />
+        ))}
+      </div>
+    </Section>
+  );
 }
 
 /**

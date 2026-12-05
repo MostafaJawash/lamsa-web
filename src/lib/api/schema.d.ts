@@ -451,6 +451,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products/best-sellers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Best Sellers
+         * @description Admin-pinned products first (in the admin's order), then the best sellers of the last `days`
+         *     days, then all-time best sellers, then the newest products. Product cards only: no sales figures.
+         */
+        get: operations["best_sellers_api_v1_products_best_sellers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/{slug}": {
         parameters: {
             query?: never;
@@ -886,6 +907,27 @@ export interface paths {
          * @description Idempotent. 404 NOTIFICATION_NOT_FOUND when it is not in the user's inbox.
          */
         post: operations["mark_read_api_v1_notifications__notification_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/realtime/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Ticket
+         * @description Exchange the access token for a single-use ticket (valid 30 s) to open the WebSocket
+         *     at `ws_path?ticket=...`. Same auth as every endpoint: Bearer access token.
+         */
+        post: operations["create_ticket_api_v1_realtime_ticket_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1361,6 +1403,67 @@ export interface paths {
         put: operations["reorder_images_api_v1_admin_products__product_id__images_order_put"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/best-sellers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Pins
+         * @description Pinned products in display order. They are shown first in the public best-sellers list.
+         */
+        get: operations["list_pins_api_v1_admin_best_sellers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/best-sellers/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Reorder Pins
+         * @description Reorder: `product_ids` must be exactly the currently pinned products, each once.
+         */
+        put: operations["reorder_pins_api_v1_admin_best_sellers_order_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/best-sellers/{product_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pin Product
+         * @description Pin a product (or move it when already pinned). Body optional: {"position": 1}.
+         */
+        put: operations["pin_product_api_v1_admin_best_sellers__product_id__put"];
+        post?: never;
+        /** Unpin Product */
+        delete: operations["unpin_product_api_v1_admin_best_sellers__product_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2565,6 +2668,35 @@ export interface components {
             starts_at?: string | null;
             /** Ends At */
             ends_at?: string | null;
+        };
+        /** BestSellerOrderIn */
+        BestSellerOrderIn: {
+            /** Product Ids */
+            product_ids: number[];
+        };
+        /** BestSellerPinIn */
+        BestSellerPinIn: {
+            /**
+             * Position
+             * @description 1-based; default: the end of the list
+             */
+            position?: number | null;
+        };
+        /** BestSellerPinOut */
+        BestSellerPinOut: {
+            /** Product Id */
+            product_id: number;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Rank */
+            rank: number;
+            /**
+             * Is Visible
+             * @description False while the product is hidden or sold out (not shown publicly)
+             */
+            is_visible: boolean;
         };
         /** Body_create_banner_api_v1_admin_banners_post */
         Body_create_banner_api_v1_admin_banners_post: {
@@ -4226,6 +4358,17 @@ export interface components {
             /** Temporary Password */
             temporary_password: string;
         };
+        /** TicketOut */
+        TicketOut: {
+            /** Ticket */
+            ticket: string;
+            /** Expires In */
+            expires_in: number;
+            /** Ws Path */
+            ws_path: string;
+            /** Max Connection Seconds */
+            max_connection_seconds: number;
+        };
         /** TimelineStepOut */
         TimelineStepOut: {
             status: components["schemas"]["OrderStatus"];
@@ -5320,6 +5463,41 @@ export interface operations {
             };
         };
     };
+    best_sellers_api_v1_products_best_sellers_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Sales window in days */
+                days?: number;
+                /** @description Category slug (includes its children) */
+                category?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductCardOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_product_api_v1_products__slug__get: {
         parameters: {
             query?: never;
@@ -6085,6 +6263,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ticket_api_v1_realtime_ticket_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketOut"];
                 };
             };
         };
@@ -7427,6 +7625,125 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminImageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pins_api_v1_admin_best_sellers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BestSellerPinOut"][];
+                };
+            };
+        };
+    };
+    reorder_pins_api_v1_admin_best_sellers_order_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BestSellerOrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BestSellerPinOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pin_product_api_v1_admin_best_sellers__product_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["BestSellerPinIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BestSellerPinOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unpin_product_api_v1_admin_best_sellers__product_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BestSellerPinOut"][];
                 };
             };
             /** @description Validation Error */

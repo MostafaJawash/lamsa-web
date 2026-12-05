@@ -36,6 +36,12 @@ test("home still renders with fallbacks when the backend is unreachable", async 
   const saleRail = page.getByRole("region", { name: "عروض لفترة محدودة" });
   await expect(saleRail).toContainText("لا توجد عروض حاليًا، تابعنا قريبًا");
 
+  // "الأكثر مبيعًا" is hidden entirely: no header, no empty state, no skeleton left behind.
+  await expect(page.getByRole("region", { name: "الأكثر مبيعًا" })).toHaveCount(
+    0,
+  );
+  await expect(page.getByText("الأكثر مبيعًا")).toHaveCount(0);
+
   // The backend's categories and the brands are hidden, but the two static entry points
   // stay: "كل المنتجات" and the gift boxes (fallback label «علب الهدايا»). Navigation
   // still works from the static config (all products + the six sections + gifts).
