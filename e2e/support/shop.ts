@@ -11,9 +11,9 @@ import { API, call, loginViaApi, type TokenPair } from "./backend";
 /** The production e2e server sets cookies like production: `__Host-` names, Secure. */
 export const GUEST_CART = "__Host-lamsa_gcart";
 export const GUEST_FAVORITES = "__Host-lamsa_gfav";
-export const BASE_URL = "http://localhost:3100";
-/** Chrome only accepts a Secure (`__Host-`) cookie set for an https URL; localhost is a secure context, so http://localhost:3100 gets it too. */
-const COOKIE_URL = "https://localhost:3100";
+export const BASE_URL = "http://localhost:3110";
+/** Chrome only accepts a Secure (`__Host-`) cookie set for an https URL; localhost is a secure context, so http://localhost:3110 gets it too. */
+const COOKIE_URL = "https://localhost:3110";
 
 export type DetailVariant = {
   id: number;

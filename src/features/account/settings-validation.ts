@@ -16,6 +16,7 @@ import {
   combinePhone,
   currentPassword,
   fieldErrorsOf,
+  otpCode,
   phone as phoneSchema,
   NAME_MAX,
 } from "@/features/auth/schemas";
@@ -28,6 +29,7 @@ export type SettingsField =
   | "name"
   | "email"
   | "phone"
+  | "code"
   | "currentPassword"
   | "newPassword"
   | "confirmPassword"
@@ -51,6 +53,8 @@ export type PhoneValues = {
   phone: string;
   currentPassword: string;
 };
+/** The second step of a phone change: the code sent to the new number (and the password). */
+export type PhoneConfirmValues = { code: string; currentPassword: string };
 export type PasswordValues = {
   currentPassword: string;
   newPassword: string;
@@ -70,6 +74,13 @@ export function readPhoneForm(form: FormData): PhoneValues {
   return {
     countryCode: text(form, "countryCode"),
     phone: text(form, "phone"),
+    currentPassword: text(form, "currentPassword"),
+  };
+}
+
+export function readPhoneConfirmForm(form: FormData): PhoneConfirmValues {
+  return {
+    code: text(form, "code"),
     currentPassword: text(form, "currentPassword"),
   };
 }
@@ -123,6 +134,26 @@ export function validatePhoneChange(
   const errors: SettingsErrors = {};
   const parsed = z.safeParse(phoneSchema, values.phone);
   if (!parsed.success) errors.phone = firstMessage(parsed);
+  if (needsPassword) {
+    const password = z.safeParse(currentPassword, values.currentPassword);
+    if (!password.success) errors.currentPassword = firstMessage(password);
+  }
+  return errors;
+}
+
+/**
+ * The second step: `needsCode` is false once the code was accepted (only the password is
+ * left, e.g. after a wrong one); `needsPassword` as in validatePhoneChange.
+ */
+export function validatePhoneConfirm(
+  values: PhoneConfirmValues,
+  { needsCode, needsPassword }: { needsCode: boolean; needsPassword: boolean },
+): SettingsErrors {
+  const errors: SettingsErrors = {};
+  if (needsCode) {
+    const code = z.safeParse(otpCode, values.code);
+    if (!code.success) errors.code = firstMessage(code);
+  }
   if (needsPassword) {
     const password = z.safeParse(currentPassword, values.currentPassword);
     if (!password.success) errors.currentPassword = firstMessage(password);

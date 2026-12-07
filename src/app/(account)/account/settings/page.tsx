@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { UserIcon } from "@/components/shared/icons";
 import { PasswordForm } from "@/features/account/components/password-form";
 import { PhoneForm } from "@/features/account/components/phone-form";
+import { pendingPhoneChange } from "@/features/account/phone-change";
 import { ProfileForm } from "@/features/account/components/profile-form";
 import type {
   SettingsFormState,
@@ -71,6 +72,7 @@ export default async function SettingsPage({
   const failure = readFailure<NonNullable<SettingsFormState>>(params.fs);
   const phoneAccount = user.auth_provider === "phone";
   const preferences = await getPreferences();
+  const pendingPhone = await pendingPhoneChange();
 
   return (
     <PageChrome path={PATH}>
@@ -111,9 +113,10 @@ export default async function SettingsPage({
             )}
           </p>
           <PhoneForm
-            key={user.phone}
+            key={`${user.phone}|${pendingPhone?.phone ?? ""}|${typeof params.fs === "string" ? params.fs : ""}`}
             needsPassword={phoneAccount}
             initialState={failureFor(failure, "phone")}
+            pending={pendingPhone}
           />
         </section>
 

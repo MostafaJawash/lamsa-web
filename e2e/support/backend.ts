@@ -3,13 +3,17 @@ import { randomInt } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 
+import { otpCodes, waitForOtp } from "./otp";
+
 /**
- * Direct calls to the running FastAPI backend, for test setup and cleanup only (the
- * site itself never exposes tokens). Accounts made by the tests are named "e2e-…" and
+ * Direct calls to the e2e backend (a second instance of the real app with the OTP channel
+ * on `log`, started by Playwright: see ./otp-backend.mjs), for test setup and cleanup only
+ * (the site itself never exposes tokens). Accounts made by the tests are named "e2e-…" and
  * deleted at the end of each test (see `accounts` in ./fixtures.ts).
  */
+export const E2E_API_PORT = 8001;
 export const API =
-  process.env.E2E_API_BASE_URL ?? "http://127.0.0.1:8000/api/v1";
+  process.env.E2E_API_BASE_URL ?? `http://127.0.0.1:${E2E_API_PORT}/api/v1`;
 export const BACKEND_DIR = resolve(process.cwd(), "../lamsa-backend");
 export const PASSWORD = "E2e-pass-1234";
 
@@ -72,13 +76,49 @@ export function uniqueIp(): string {
   return `198.51.${randomInt(0, 255)}.${randomInt(1, 254)}`;
 }
 
-export function registerViaApi(
+/**
+ * A one-time verification token for `phone` (what /auth/register, /auth/google/complete and
+ * /users/me/phone require): the code is requested like the website does and read from the
+ * e2e backend's log. `signupToken`: a Google signup; `token`: a phone change (the signed-in
+ * user's request).
+ */
+export async function verificationTokenFor(
+  phone: string,
+  options: { signupToken?: string; token?: string } = {},
+): Promise<string> {
+  const before = otpCodes(phone).length;
+  const challenge = options.token
+    ? await call<{ challenge_id: string }>(
+        "POST",
+        "/users/me/phone/otp/request",
+        {
+          token: options.token,
+          body: { phone },
+        },
+      )
+    : await call<{ challenge_id: string }>("POST", "/auth/phone-otp/request", {
+        body: {
+          phone,
+          ...(options.signupToken ? { signup_token: options.signupToken } : {}),
+        },
+      });
+  const code = await waitForOtp(phone, before + 1);
+  const verified = await call<{ verification_token: string }>(
+    "POST",
+    "/auth/phone-otp/verify",
+    { body: { challenge_id: challenge.challenge_id, code } },
+  );
+  return verified.verification_token;
+}
+
+export async function registerViaApi(
   name: string,
   phone: string,
   password = PASSWORD,
 ): Promise<TokenPair> {
+  const phone_verification_token = await verificationTokenFor(phone);
   return call<TokenPair>("POST", "/auth/register", {
-    body: { name, phone, password },
+    body: { name, phone, password, phone_verification_token },
   });
 }
 

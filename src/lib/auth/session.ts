@@ -14,6 +14,11 @@ import type { Schema } from "@/lib/api/types";
  * - password-change flag: set while `user.must_change_password` is true, so the proxy
  *   can send the visitor to /account/change-password without calling the backend.
  * - Google signup: the `signup_token` (+ the Google name for the form) for 10 minutes.
+ * - Verified phone: the backend's one-time `verification_token` (OTP) with the phone it was
+ *   issued for, kept only while a registration / Google signup that failed after the code was
+ *   accepted is retried (the backend gives the token back on such a failure).
+ * - Phone change: the pending OTP challenge of the settings form (so the form also works
+ *   without JavaScript), later the verification token, until the change succeeds.
  * - Google link: the `link_token` (+ the Google email) for 10 minutes, set when the Google
  *   email matches a phone account whose password must be confirmed.
  *
@@ -48,6 +53,8 @@ export function cookieConfig(production: boolean) {
       passwordChange: `${prefix}lamsa_pwc`,
       signup: `${prefix}lamsa_su`,
       googleLink: `${prefix}lamsa_gl`,
+      phoneVerified: `${prefix}lamsa_pv`,
+      phoneChange: `${prefix}lamsa_pc`,
     },
     options(maxAge: number): SessionCookieOptions {
       return {
@@ -68,6 +75,8 @@ export const REFRESH_TOKEN_COOKIE = config.names.refresh;
 export const PASSWORD_CHANGE_COOKIE = config.names.passwordChange;
 export const SIGNUP_COOKIE = config.names.signup;
 export const GOOGLE_LINK_COOKIE = config.names.googleLink;
+export const PHONE_VERIFIED_COOKIE = config.names.phoneVerified;
+export const PHONE_CHANGE_COOKIE = config.names.phoneChange;
 /** Development only: the stable fake Google subject of the dev sign-in button. */
 export const DEV_GOOGLE_COOKIE = "lamsa_devg";
 
@@ -211,4 +220,102 @@ export async function readGoogleLink(): Promise<GoogleLink | null> {
 
 export async function clearGoogleLink(): Promise<void> {
   (await cookies()).set(GOOGLE_LINK_COOKIE, "", config.options(0));
+}
+
+function encodeCookie(value: object): string {
+  return Buffer.from(JSON.stringify(value), "utf8").toString("base64url");
+}
+
+function decodeCookie(raw: string | undefined): Record<string, unknown> | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(
+      Buffer.from(raw, "base64url").toString("utf8"),
+    );
+    return typeof parsed === "object" && parsed !== null
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A phone (E.164 as sent to the backend) with the token its code produced. */
+export type VerifiedPhone = { phone: string; token: string };
+
+/** `seconds`: the token's `expires_in`, so the cookie never outlives it. */
+export async function setVerifiedPhone(
+  verified: VerifiedPhone,
+  seconds: number,
+): Promise<void> {
+  (await cookies()).set(
+    PHONE_VERIFIED_COOKIE,
+    encodeCookie(verified),
+    config.options(Math.max(1, Math.floor(seconds))),
+  );
+}
+
+export async function readVerifiedPhone(): Promise<VerifiedPhone | null> {
+  const value = decodeCookie(
+    (await cookies()).get(PHONE_VERIFIED_COOKIE)?.value,
+  );
+  if (!value) return null;
+  const { phone, token } = value;
+  return typeof phone === "string" && typeof token === "string" && token
+    ? { phone, token }
+    : null;
+}
+
+export async function clearVerifiedPhone(): Promise<void> {
+  (await cookies()).set(PHONE_VERIFIED_COOKIE, "", config.options(0));
+}
+
+/**
+ * The settings phone change in progress: the code was sent to `phone` (challengeId), or it
+ * was accepted already (`token`) and only the final request is left. `resendAt` (ms) is
+ * when another code may be asked for.
+ */
+export type PhoneChange = {
+  phone: string;
+  /** What was typed, to fill the form again. */
+  countryCode: string;
+  national: string;
+  challengeId: string | null;
+  token: string | null;
+  resendAt: number;
+};
+
+export async function setPhoneChange(change: PhoneChange): Promise<void> {
+  (await cookies()).set(
+    PHONE_CHANGE_COOKIE,
+    encodeCookie(change),
+    config.options(SIGNUP_MAX_AGE),
+  );
+}
+
+export async function readPhoneChange(): Promise<PhoneChange | null> {
+  const value = decodeCookie((await cookies()).get(PHONE_CHANGE_COOKIE)?.value);
+  if (!value) return null;
+  const { phone, countryCode, national, challengeId, token, resendAt } = value;
+  if (
+    typeof phone !== "string" ||
+    typeof countryCode !== "string" ||
+    typeof national !== "string"
+  )
+    return null;
+  const challenge = typeof challengeId === "string" ? challengeId : null;
+  const verified = typeof token === "string" && token ? token : null;
+  if (!challenge && !verified) return null;
+  return {
+    phone,
+    countryCode,
+    national,
+    challengeId: challenge,
+    token: verified,
+    resendAt: typeof resendAt === "number" ? resendAt : 0,
+  };
+}
+
+export async function clearPhoneChange(): Promise<void> {
+  (await cookies()).set(PHONE_CHANGE_COOKIE, "", config.options(0));
 }

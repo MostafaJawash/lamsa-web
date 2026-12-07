@@ -133,3 +133,46 @@ describe("mapAuthError", () => {
     expect(mapAuthError(new Error("x")).formError?.kind).toBe("generic");
   });
 });
+
+describe("mapAuthError: phone verification (OTP)", () => {
+  it("OTP_INVALID: on the code field, with the attempts left", () => {
+    const failure = mapAuthError(
+      apiError("OTP_INVALID", { details: { attempts_left: 3 } }),
+    );
+    expect(failure.fieldErrors.code).toContain(msg);
+    expect(failure.fieldErrors.code).toContain("3");
+    expect(failure.formError).toBeNull();
+    expect(mapAuthError(apiError("OTP_INVALID")).fieldErrors.code).toBe(msg);
+  });
+
+  it("OTP_INVALID with no attempts left, expired and too many: ask for a new code", () => {
+    for (const error of [
+      apiError("OTP_INVALID", { details: { attempts_left: 0 } }),
+      apiError("OTP_EXPIRED"),
+      apiError("OTP_TOO_MANY_ATTEMPTS"),
+    ]) {
+      const failure = mapAuthError(error);
+      expect(failure.formError?.kind).toBe("otpRestart");
+      expect(failure.fieldErrors.code).toBeUndefined();
+    }
+  });
+
+  it("OTP_RESEND_TOO_SOON waits Retry-After; PHONE_NOT_VERIFIED goes back", () => {
+    const soon = mapAuthError(
+      apiError("OTP_RESEND_TOO_SOON", { retryAfter: 42 }),
+    );
+    expect(soon.formError?.kind).toBe("rateLimited");
+    expect(soon.retryAfter).toBe(42);
+    expect(mapAuthError(apiError("PHONE_NOT_VERIFIED")).formError?.kind).toBe(
+      "otpUnverified",
+    );
+  });
+
+  it("number problems stay on the phone field; an unavailable channel is a form error", () => {
+    for (const code of ["SAME_PHONE", "PHONE_NOT_ON_WHATSAPP", "PHONE_TAKEN"])
+      expect(mapAuthError(apiError(code)).fieldErrors.phone).toBe(msg);
+    expect(mapAuthError(apiError("OTP_UNAVAILABLE")).formError?.kind).toBe(
+      "generic",
+    );
+  });
+});

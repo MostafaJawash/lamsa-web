@@ -73,7 +73,7 @@ for (const theme of ["light", "dark"] as const) {
     }) => {
       if (theme === "dark")
         await context.addCookies([
-          { name: "lamsa-theme", value: "dark", url: "http://localhost:3100" },
+          { name: "lamsa-theme", value: "dark", url: "http://localhost:3110" },
         ]);
       await page.goto("/");
       if (theme === "dark")

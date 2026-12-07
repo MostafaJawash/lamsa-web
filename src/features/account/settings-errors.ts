@@ -49,6 +49,8 @@ export function mapPhoneError(error: unknown): SettingsErrors {
   switch (error.code) {
     case "PHONE_TAKEN":
     case "INVALID_PHONE":
+    case "SAME_PHONE":
+    case "PHONE_NOT_ON_WHATSAPP":
       return { phone: message };
     case "CURRENT_PASSWORD_REQUIRED":
     case "INVALID_CREDENTIALS":
@@ -60,6 +62,15 @@ export function mapPhoneError(error: unknown): SettingsErrors {
     default:
       return { form: message };
   }
+}
+
+/** Checking the code of a phone change (OTP_INVALID with the attempts left, an expired code, ...). */
+export function mapCodeError(error: unknown): SettingsErrors {
+  const failure = mapAuthError(error);
+  const errors: SettingsErrors = {};
+  if (failure.fieldErrors.code) errors.code = failure.fieldErrors.code;
+  if (failure.formError) errors.form = failure.formError.message;
+  return errors;
 }
 
 export function mapPasswordError(error: unknown): SettingsErrors {

@@ -9,11 +9,13 @@ import {
 } from "./support/backend";
 import {
   cookieValue,
+  enterCode,
   expect,
   ready,
   submitButton,
   test,
 } from "./support/fixtures";
+import { waitForOtp } from "./support/otp";
 
 // `next dev` against the backend (GOOGLE_DEV_MODE=true there): the dev Google button.
 test.describe.configure({ timeout: 180_000 });
@@ -49,10 +51,10 @@ test("Google dev: a new user completes the profile, then comes back", async ({
     "مستخدم تجريبي",
   );
   await page.locator('[data-field="name"]:visible').fill("e2e-google تجربة");
-  await page
-    .locator('[data-field="phone"]:visible')
-    .fill(uniquePhone().national);
+  const phone = uniquePhone();
+  await page.locator('[data-field="phone"]:visible').fill(phone.national);
   await submitButton(page).click();
+  await enterCode(page, phone.e164);
   await page.waitForURL("/", { timeout: 60_000 });
   await expect(page.locator(".lm-acct span:visible")).toHaveText("e2e-google");
   expect(await cookieValue(page, "lamsa_su")).toBeUndefined();
@@ -164,10 +166,10 @@ test("Google account settings: no password anywhere, the phone changes without o
   accounts.google(sub);
   await ready(page);
   await page.locator('[data-field="name"]:visible').fill("e2e-google إعدادات");
-  await page
-    .locator('[data-field="phone"]:visible')
-    .fill(uniquePhone().national);
+  const phone = uniquePhone();
+  await page.locator('[data-field="phone"]:visible').fill(phone.national);
   await submitButton(page).click();
+  await enterCode(page, phone.e164);
   await page.waitForURL("/", { timeout: 60_000 });
 
   await page.goto("/account/settings", { timeout: 150_000 });
@@ -195,13 +197,61 @@ test("Google account settings: no password anywhere, the phone changes without o
   const target = uniquePhone();
   await phoneForm.locator('[data-field="phone"]').fill(target.national);
   await phoneForm.locator("button[type=submit]").click();
-  await expect(page.locator(".lm-toast").first()).toContainText(
-    "تم تغيير رقم الهاتف",
+  // Step 2: the code sent to the new number; a Google account has no password to give.
+  const confirm = page.locator('[data-settings-form="phone"]:visible');
+  await expect(page.locator("[data-otp-phone]")).toHaveText(target.e164);
+  await expect(confirm.locator('[data-field="currentPassword"]')).toHaveCount(
+    0,
   );
+  await confirm
+    .locator('[data-field="code"]')
+    .fill(await waitForOtp(target.e164));
+  await confirm.locator("button[type=submit]").click();
+  // (The earlier "saved" toast may still be on screen: match this one by its text.)
+  await expect(
+    page.locator(".lm-toast", { hasText: "تم تغيير رقم الهاتف" }),
+  ).toBeVisible();
   await expect(page.getByTestId("current-phone")).toHaveText(target.e164);
 
   // The password page explains too; the backend's own guard is NOT_A_PASSWORD_ACCOUNT.
   await page.goto("/account/change-password");
   await expect(page.locator(".lm-note")).toContainText("Google");
   await expect(page.locator('[data-settings-form="password"]')).toHaveCount(0);
+});
+
+test("Google dev: a wrong code is refused, the number can be edited, then the account is made", async ({
+  page,
+  accounts,
+}) => {
+  await clickDevGoogle(page);
+  await page.waitForURL("/complete-profile", { timeout: 60_000 });
+  accounts.google((await cookieValue(page, "lamsa_devg")) ?? "");
+  await ready(page);
+  const first = uniquePhone();
+  const second = uniquePhone();
+  await page.locator('[data-field="phone"]:visible').fill(first.national);
+  await submitButton(page).click();
+  await expect(page.locator("[data-otp-phone]")).toHaveText(first.e164);
+
+  const real = await waitForOtp(first.e164);
+  const wrong = real === "000000" ? "111111" : "000000";
+  await page.locator('[data-field="code"]:visible').fill(wrong);
+  await submitButton(page).click();
+  await expect(page.locator('[data-field-error="code"]:visible')).toContainText(
+    "رمز التحقق غير صحيح",
+  );
+
+  // Edit the number: back to the details as typed, the signup is still alive.
+  await page.locator("[data-otp-edit]").click();
+  await expect(page.locator('[data-field="phone"]:visible')).toHaveValue(
+    first.national,
+  );
+  await page.locator('[data-field="phone"]:visible').fill(second.national);
+  await submitButton(page).click();
+  await enterCode(page, second.e164);
+  await page.waitForURL("/", { timeout: 60_000 });
+  await page.goto("/account");
+  await expect(page.locator(".lm-profile .meta").last()).toHaveText(
+    "سجّلت الدخول عبر Google",
+  );
 });

@@ -29,19 +29,25 @@ import {
   clearGoogleLink,
   clearGoogleSignup,
   clearSession,
+  clearVerifiedPhone,
   DEV_GOOGLE_COOKIE,
   readGoogleLink,
   readGoogleSignup,
   readTokens,
+  readVerifiedPhone,
   sessionCookieOptions,
   setGoogleLink,
   setGoogleSignup,
   setSession,
+  setVerifiedPhone,
 } from "@/lib/auth/session";
 import { ApiError } from "@/lib/errors";
+import * as z from "zod/mini";
 
 import { failure, mapAuthError, type AuthResult } from "./errors";
 import { devGoogleAvailable } from "./google";
+import { requestSignupCode, verifyCode } from "./otp";
+import type { OtpStartResult } from "./otp-types";
 import { retryOnceIfBusy } from "./retry";
 import {
   combinePhone,
@@ -49,6 +55,9 @@ import {
   fieldErrorsOf,
   linkGoogleSchema,
   loginSchema,
+  normalizeCode,
+  otpStepSchema,
+  phone as phoneSchema,
   registerSchema,
 } from "./schemas";
 
@@ -92,28 +101,136 @@ export async function login(
   return signedIn(pair, next);
 }
 
-export async function register(
-  input: unknown,
+type RegisterData = Pick<
+  Schema<"RegisterRequest">,
+  "name" | "phone" | "password"
+>;
+
+/**
+ * POST /auth/register with the one-time verification token. A failure after the code was
+ * accepted keeps the token (the backend gives it back) in a cookie, so fixing a field and
+ * submitting again does not ask for a new code; a refused token clears it.
+ */
+async function finishRegister(
+  data: RegisterData,
+  token: { value: string; remember: number | null },
   next: unknown,
 ): Promise<AuthResult> {
-  const parsed = registerSchema.safeParse(input);
-  if (!parsed.success)
-    return failure({ fieldErrors: fieldErrorsOf(parsed.error) });
-  const { name, countryCode, phone, password } = parsed.data;
   let pair: TokenPair;
   try {
     const api = await getApi({ accessToken: null });
     pair = await retryOnceIfBusy(() =>
       unwrap(
         api.POST("/auth/register", {
-          body: { name, phone: combinePhone(countryCode, phone), password },
+          body: { ...data, phone_verification_token: token.value },
         }),
       ),
     );
   } catch (error) {
+    const mapped = mapAuthError(error);
+    if (mapped.formError?.kind === "otpUnverified") await clearVerifiedPhone();
+    else if (token.remember !== null)
+      await setVerifiedPhone(
+        { phone: data.phone, token: token.value },
+        token.remember,
+      );
+    return mapped;
+  }
+  await clearVerifiedPhone();
+  return signedIn(pair, next);
+}
+
+/**
+ * Registration, step 1: the details. Sends the code to the phone and answers with the
+ * challenge (step 2 asks for the code), unless this phone was verified a moment ago and
+ * only a later field failed: then it registers straight away.
+ */
+export async function startRegister(
+  input: unknown,
+  next: unknown,
+): Promise<OtpStartResult> {
+  const parsed = registerSchema.safeParse(input);
+  if (!parsed.success)
+    return failure({ fieldErrors: fieldErrorsOf(parsed.error) });
+  const { name, countryCode, phone, password } = parsed.data;
+  const e164 = combinePhone(countryCode, phone);
+  const verified = await readVerifiedPhone();
+  if (verified && verified.phone === e164) {
+    const done = await finishRegister(
+      { name, phone: e164, password },
+      { value: verified.token, remember: null },
+      next,
+    );
+    if (!done.ok && done.formError?.kind !== "otpUnverified") return done;
+  }
+  try {
+    return { ok: true, challenge: await requestSignupCode(e164) };
+  } catch (error) {
     return mapAuthError(error);
   }
-  return signedIn(pair, next);
+}
+
+/** Registration, step 2: checks the code, then creates the account and signs in. */
+export async function verifyRegister(
+  input: unknown,
+  next: unknown,
+): Promise<AuthResult> {
+  const details = registerSchema.safeParse(input);
+  if (!details.success)
+    return failure({ fieldErrors: fieldErrorsOf(details.error) });
+  const step = otpStepSchema.safeParse(input);
+  if (!step.success) return failure({ fieldErrors: fieldErrorsOf(step.error) });
+  const { name, countryCode, phone, password } = details.data;
+  let verified: { token: string; expiresIn: number };
+  try {
+    verified = await verifyCode(
+      step.data.challengeId,
+      normalizeCode(step.data.code),
+    );
+  } catch (error) {
+    return mapAuthError(error);
+  }
+  return finishRegister(
+    { name, phone: combinePhone(countryCode, phone), password },
+    { value: verified.token, remember: verified.expiresIn },
+    next,
+  );
+}
+
+/**
+ * A new code for the same phone (the cooldown and limits are the backend's). `google`: a
+ * Google signup, which sends its signup token along.
+ */
+export async function resendOtp(
+  input: unknown,
+  flow: unknown,
+): Promise<OtpStartResult> {
+  const parsed = z.safeParse(
+    z.object({ countryCode: z.string(), phone: phoneSchema }),
+    input,
+  );
+  if (!parsed.success)
+    return failure({ fieldErrors: fieldErrorsOf(parsed.error) });
+  const e164 = combinePhone(parsed.data.countryCode, parsed.data.phone);
+  try {
+    if (flow === "google") {
+      const signup = await readGoogleSignup();
+      if (!signup)
+        return failure({
+          formError: {
+            kind: "signupExpired",
+            message: t("auth.complete.expired"),
+          },
+        });
+      return {
+        ok: true,
+        challenge: await requestSignupCode(e164, signup.signupToken),
+      };
+    }
+    return { ok: true, challenge: await requestSignupCode(e164) };
+  } catch (error) {
+    return mapAuthError(error, { signup: flow === "google" });
+  }
 }
 
 async function signInWithIdToken(
@@ -183,19 +300,17 @@ export async function devGoogleSignIn(next: unknown): Promise<AuthResult> {
   return signInWithIdToken(token, next);
 }
 
-export async function completeProfile(
-  input: unknown,
+type SignupData = { signupToken: string; name: string; phone: string };
+
+/**
+ * POST /auth/google/complete with the one-time verification token (kept in a cookie on a
+ * failure after the code was accepted, like finishRegister).
+ */
+async function finishCompleteProfile(
+  data: SignupData,
+  token: { value: string; remember: number | null },
   next: unknown,
 ): Promise<AuthResult> {
-  const parsed = completeProfileSchema.safeParse(input);
-  if (!parsed.success)
-    return failure({ fieldErrors: fieldErrorsOf(parsed.error) });
-  const signup = await readGoogleSignup();
-  if (!signup)
-    return failure({
-      formError: { kind: "signupExpired", message: t("auth.complete.expired") },
-    });
-  const { name, countryCode, phone } = parsed.data;
   let pair: TokenPair;
   try {
     const api = await getApi({ accessToken: null });
@@ -203,20 +318,105 @@ export async function completeProfile(
       unwrap(
         api.POST("/auth/google/complete", {
           body: {
-            signup_token: signup.signupToken,
-            name,
-            phone: combinePhone(countryCode, phone),
+            signup_token: data.signupToken,
+            name: data.name,
+            phone: data.phone,
+            phone_verification_token: token.value,
           },
         }),
       ),
     );
   } catch (error) {
     const mapped = mapAuthError(error, { signup: true });
-    if (mapped.formError?.kind === "signupExpired") await clearGoogleSignup();
+    if (mapped.formError?.kind === "signupExpired") {
+      await clearGoogleSignup();
+      await clearVerifiedPhone();
+    } else if (mapped.formError?.kind === "otpUnverified")
+      await clearVerifiedPhone();
+    else if (token.remember !== null)
+      await setVerifiedPhone(
+        { phone: data.phone, token: token.value },
+        token.remember,
+      );
     return mapped;
   }
   await clearGoogleSignup();
+  await clearVerifiedPhone();
   return signedIn(pair, next);
+}
+
+const signupExpired = () =>
+  failure({
+    formError: { kind: "signupExpired", message: t("auth.complete.expired") },
+  });
+
+/**
+ * Google signup, step 1: name and phone. Sends the code (with the signup token) and answers
+ * with the challenge, unless this phone was verified a moment ago and the rest failed.
+ */
+export async function startCompleteProfile(
+  input: unknown,
+  next: unknown,
+): Promise<OtpStartResult> {
+  const parsed = completeProfileSchema.safeParse(input);
+  if (!parsed.success)
+    return failure({ fieldErrors: fieldErrorsOf(parsed.error) });
+  const signup = await readGoogleSignup();
+  if (!signup) return signupExpired();
+  const { name, countryCode, phone } = parsed.data;
+  const e164 = combinePhone(countryCode, phone);
+  const verified = await readVerifiedPhone();
+  if (verified && verified.phone === e164) {
+    const done = await finishCompleteProfile(
+      { signupToken: signup.signupToken, name, phone: e164 },
+      { value: verified.token, remember: null },
+      next,
+    );
+    if (!done.ok && done.formError?.kind !== "otpUnverified") return done;
+  }
+  try {
+    return {
+      ok: true,
+      challenge: await requestSignupCode(e164, signup.signupToken),
+    };
+  } catch (error) {
+    const mapped = mapAuthError(error, { signup: true });
+    if (mapped.formError?.kind === "signupExpired") await clearGoogleSignup();
+    return mapped;
+  }
+}
+
+/** Google signup, step 2: checks the code, then creates the account and signs in. */
+export async function verifyCompleteProfile(
+  input: unknown,
+  next: unknown,
+): Promise<AuthResult> {
+  const details = completeProfileSchema.safeParse(input);
+  if (!details.success)
+    return failure({ fieldErrors: fieldErrorsOf(details.error) });
+  const step = otpStepSchema.safeParse(input);
+  if (!step.success) return failure({ fieldErrors: fieldErrorsOf(step.error) });
+  const signup = await readGoogleSignup();
+  if (!signup) return signupExpired();
+  const { name, countryCode, phone } = details.data;
+  let verified: { token: string; expiresIn: number };
+  try {
+    verified = await verifyCode(
+      step.data.challengeId,
+      normalizeCode(step.data.code),
+    );
+  } catch (error) {
+    return mapAuthError(error, { signup: true });
+  }
+  return finishCompleteProfile(
+    {
+      signupToken: signup.signupToken,
+      name,
+      phone: combinePhone(countryCode, phone),
+    },
+    { value: verified.token, remember: verified.expiresIn },
+    next,
+  );
 }
 
 /** Confirms the password of the phone account with the Google email, then links Google. */

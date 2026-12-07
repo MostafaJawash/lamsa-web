@@ -274,6 +274,10 @@
     cursor: pointer;
     font-size: 14px;
   }
+  .lm-link:disabled {
+    color: var(--lamsa-muted);
+    cursor: default;
+  }
   .lm-icon-btn:hover {
     background: var(--lamsa-surface-2);
   }

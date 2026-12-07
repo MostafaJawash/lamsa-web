@@ -37,6 +37,8 @@ describe("cookie options per environment", () => {
     expect(config.names.refresh).toBe("__Host-lamsa_rt");
     expect(config.names.signup).toBe("__Host-lamsa_su");
     expect(config.names.googleLink).toBe("__Host-lamsa_gl");
+    expect(config.names.phoneVerified).toBe("__Host-lamsa_pv");
+    expect(config.names.phoneChange).toBe("__Host-lamsa_pc");
     expect(config.names.passwordChange).toBe("__Host-lamsa_pwc");
     expect(config.options(900)).toEqual({
       httpOnly: true,

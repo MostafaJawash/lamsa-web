@@ -24,7 +24,9 @@ for (const [w, h, tag] of [
     colorScheme: dark ? "dark" : "light",
   });
   if (dark)
-    await context.addCookies([{ name: "lamsa-theme", value: "dark", url: base }]);
+    await context.addCookies([
+      { name: "lamsa-theme", value: "dark", url: base },
+    ]);
   const page = await context.newPage();
   for (const path of paths) {
     await page.goto(base + path, {

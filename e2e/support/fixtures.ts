@@ -7,6 +7,7 @@ import {
   PASSWORD,
   uniqueIp,
 } from "./backend";
+import { waitForOtp } from "./otp";
 
 /** Accounts a test creates; all deleted (DELETE /users/me) when the test ends. */
 export class Accounts {
@@ -118,4 +119,19 @@ export async function fillLogin(
 export async function cookieValue(page: Page, name: string) {
   return (await page.context().cookies()).find((cookie) => cookie.name === name)
     ?.value;
+}
+
+/** The code field of a phone verification step. */
+export function codeField(page: Page) {
+  return page.locator('[data-field="code"]:visible');
+}
+
+/**
+ * Types the code the e2e backend logged for `e164` (the `count`-th one) into the code step
+ * and confirms. Resolves once the click is done: the caller waits for what follows.
+ */
+export async function enterCode(page: Page, e164: string, count = 1) {
+  await expect(codeField(page)).toBeVisible({ timeout: 30_000 });
+  await codeField(page).fill(await waitForOtp(e164, count));
+  await submitButton(page).click();
 }

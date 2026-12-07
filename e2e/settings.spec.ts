@@ -10,6 +10,7 @@ import {
 } from "./support/backend";
 import { customer, signIn, type Customer } from "./support/checkout";
 import { cookieValue, expect, hydrated, test } from "./support/fixtures";
+import { otpCodes, waitForOtp } from "./support/otp";
 import { preferences } from "./support/notifications";
 
 /**
@@ -99,7 +100,7 @@ test.describe("profile", () => {
 });
 
 test.describe("phone", () => {
-  test("a wrong or missing password, an invalid or taken number, then the change", async ({
+  test("an invalid, own or taken number, then the code, a wrong password, and the change", async ({
     page,
     accounts,
   }) => {
@@ -113,38 +114,66 @@ test.describe("phone", () => {
     await open(page, who);
     await expect(page.getByTestId("current-phone")).toHaveText(who.e164);
     const f = form(page, "phone");
-    await expect(field(f, "currentPassword")).toBeVisible();
+    // Step 1 asks for the number only: the password comes with the code.
+    await expect(field(f, "currentPassword")).toHaveCount(0);
 
     await save(f).click();
     await expect(fieldError(f, "phone")).toHaveText("أدخل رقم هاتفك.");
-    await expect(fieldError(f, "currentPassword")).toHaveText(
-      "أدخل كلمة المرور.",
-    );
 
     await field(f, "phone").fill("12");
-    await field(f, "currentPassword").fill(PASSWORD);
     await save(f).click();
     await expect(fieldError(f, "phone")).toHaveText("رقم الهاتف غير صحيح.");
 
-    // A number of another account: the backend's own message, on the phone field.
+    // A number of another account: the backend's own message, on the phone field (no code sent).
     await field(f, "phone").fill(other.national);
     await save(f).click();
     await expect(fieldError(f, "phone")).toHaveText(
       "رقم الهاتف مستخدم في حساب آخر.",
     );
+    expect(otpCodes(other.e164)).toHaveLength(1);
 
-    // A wrong current password is refused on its own field; nothing changed.
-    await field(f, "phone").fill(target.national);
-    await field(f, "currentPassword").fill("E2e-wrong-pass-1");
+    // The account's own number.
+    await field(f, "phone").fill(who.national);
     await save(f).click();
-    await expect(fieldError(f, "currentPassword")).toBeVisible();
+    await expect(fieldError(f, "phone")).toHaveText("هذا هو رقم هاتفك الحالي.");
+
+    // A free number: the code goes to it, and step 2 replaces the form.
+    await field(f, "phone").fill(target.national);
+    await save(f).click();
+    await expect(page.locator("[data-otp-phone]")).toHaveText(target.e164);
+    const confirm = form(page, "phone");
+    await expect(field(confirm, "phone")).toHaveCount(0);
     expect((await me(who.token)).phone).toBe(who.e164);
 
-    await field(f, "currentPassword").fill(PASSWORD);
-    await save(f).click();
+    await save(confirm).click();
+    await expect(fieldError(confirm, "code")).toBeVisible();
+    await expect(fieldError(confirm, "currentPassword")).toHaveText(
+      "أدخل كلمة المرور.",
+    );
+
+    // A wrong code: refused on its field, with the attempts left.
+    const real = await waitForOtp(target.e164);
+    const wrong = real === "000000" ? "111111" : "000000";
+    await field(confirm, "code").fill(wrong);
+    await field(confirm, "currentPassword").fill(PASSWORD);
+    await save(confirm).click();
+    await expect(fieldError(confirm, "code")).toContainText(
+      "رمز التحقق غير صحيح",
+    );
+
+    // The right code with a wrong password: the code is kept, only the password is asked again.
+    await field(confirm, "code").fill(real);
+    await field(confirm, "currentPassword").fill("E2e-wrong-pass-1");
+    await save(confirm).click();
+    await expect(fieldError(confirm, "currentPassword")).toBeVisible();
+    await expect(field(confirm, "code")).toHaveCount(0);
+    expect((await me(who.token)).phone).toBe(who.e164);
+
+    await field(confirm, "currentPassword").fill(PASSWORD);
+    await save(confirm).click();
     await expect(toast(page)).toContainText("تم تغيير رقم الهاتف");
     await expect(page.getByTestId("current-phone")).toHaveText(target.e164);
-    // The form is empty again and the session went on (no SMS, no new login).
+    // Step 1 again, empty; the session went on (no new login).
     await expect(field(form(page, "phone"), "phone")).toHaveValue("");
     expect((await me(who.token)).phone).toBe(target.e164);
     await loginViaApi(target.e164, PASSWORD);
@@ -153,6 +182,42 @@ test.describe("phone", () => {
     );
     await page.reload();
     await expect(page.getByTestId("current-phone")).toHaveText(target.e164);
+  });
+
+  test("resend waits for the cooldown; editing the number starts over", async ({
+    page,
+    accounts,
+  }) => {
+    const who = await customer(accounts, "phone-resend");
+    const first = uniquePhone();
+    const second = uniquePhone();
+    accounts.phone(second.e164, PASSWORD);
+    await open(page, who);
+    let f = form(page, "phone");
+    await field(f, "phone").fill(first.national);
+    await save(f).click();
+    await expect(page.locator("[data-otp-phone]")).toHaveText(first.e164);
+
+    const resend = page.locator("[data-otp-resend]");
+    await expect(resend).toBeDisabled();
+    await expect(resend).toBeEnabled({ timeout: 15_000 });
+    await resend.click();
+    expect(await waitForOtp(first.e164, 2)).toMatch(/^\d{6}$/);
+
+    // Edit the number: back to step 1, nothing was changed.
+    await page.locator("[data-otp-edit]").click();
+    f = form(page, "phone");
+    await expect(field(f, "phone")).toBeVisible();
+    await field(f, "phone").fill(second.national);
+    await save(f).click();
+    await expect(page.locator("[data-otp-phone]")).toHaveText(second.e164);
+    f = form(page, "phone");
+    await field(f, "code").fill(await waitForOtp(second.e164));
+    await field(f, "currentPassword").fill(PASSWORD);
+    await save(f).click();
+    await expect(toast(page)).toContainText("تم تغيير رقم الهاتف");
+    await expect(page.getByTestId("current-phone")).toHaveText(second.e164);
+    expect(otpCodes(first.e164)).toHaveLength(2);
   });
 });
 
@@ -415,9 +480,21 @@ test.describe("without JavaScript", () => {
       email: "e2e-nojs@example.com",
     });
 
-    // Phone: a wrong password first, then the change.
+    // Phone: the code goes to the new number and step 2 is on the page; a wrong code and a
+    // wrong password come back on their fields, then the change.
     f = nojs.locator('[data-settings-form="phone"]');
     await f.locator('[data-field="phone"]').fill(target.national);
+    await save(f).click();
+    await expect(nojs.locator("[data-otp-phone]")).toHaveText(target.e164);
+    const real = await waitForOtp(target.e164);
+    const wrong = real === "000000" ? "111111" : "000000";
+    f = nojs.locator('[data-settings-form="phone"]');
+    await f.locator('[data-field="code"]').fill(wrong);
+    await f.locator('[data-field="currentPassword"]').fill(PASSWORD);
+    await save(f).click();
+    f = nojs.locator('[data-settings-form="phone"]');
+    await expect(fieldError(f, "code")).toBeVisible();
+    await f.locator('[data-field="code"]').fill(real);
     await f.locator('[data-field="currentPassword"]').fill("E2e-wrong-pass-1");
     await save(f).click();
     f = nojs.locator('[data-settings-form="phone"]');

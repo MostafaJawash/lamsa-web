@@ -36,8 +36,17 @@ describe("API error codes", () => {
         ...section.matchAll(/^\| [^|]+\| `([A-Z_]+)` \|/gm),
       ].map((m) => m[1]);
       expect(documented.length).toBeGreaterThan(50);
+      // The phone verification codes are listed in its own section ("- Errors: ...").
+      const otp = text.slice(text.indexOf("### Phone verification (OTP)"));
+      const start = otp.indexOf("- Errors:");
+      const otpErrors = otp.slice(start, otp.indexOf("\n", start));
+      const otpCodes = [
+        ...otpErrors.matchAll(/`(?:\d{3} )?([A-Z][A-Z_]+)/g),
+      ].map((m) => m[1]);
+      expect(otpCodes.length).toBeGreaterThan(5);
+      expect(text).toContain("`PHONE_NOT_VERIFIED`"); // the registration row
       expect([...API_ERROR_CODES].sort()).toEqual(
-        [...new Set(documented)].sort(),
+        [...new Set([...documented, ...otpCodes, "PHONE_NOT_VERIFIED"])].sort(),
       );
     },
   );

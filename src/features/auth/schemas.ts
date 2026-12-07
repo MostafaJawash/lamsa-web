@@ -146,6 +146,31 @@ export const registerSchema = z
   );
 export type RegisterInput = z.infer<typeof registerSchema>;
 
+/** Arabic-Indic and Persian digits typed on a phone keyboard → ASCII, spaces dropped. */
+export function normalizeCode(value: string): string {
+  return value
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/\s+/g, "");
+}
+
+/** The code of a phone verification (OTP_CODE_LENGTH is 4 to 8 digits on the backend). */
+export const otpCode = z.string().check(
+  z.refine((value) => normalizeCode(value).length > 0, {
+    error: t("auth.otp.codeRequired"),
+  }),
+  z.refine((value) => /^\d{4,8}$/.test(normalizeCode(value)), {
+    error: t("auth.otp.codeInvalid"),
+  }),
+);
+
+/** The second step: which challenge the code answers, and the code. */
+export const otpStepSchema = z.object({
+  challengeId: z.string().check(z.minLength(1), z.maxLength(64)),
+  code: otpCode,
+});
+export type OtpStepInput = z.infer<typeof otpStepSchema>;
+
 export const completeProfileSchema = z.object({ name, countryCode, phone });
 export type CompleteProfileInput = z.infer<typeof completeProfileSchema>;
 

@@ -16,6 +16,7 @@ import {
   readProfileForm,
   validatePasswordChange,
   validatePhoneChange,
+  validatePhoneConfirm,
   validateProfile,
 } from "@/features/account/settings-validation";
 import { combinePhone } from "@/features/auth/schemas";
@@ -234,5 +235,36 @@ describe("backend errors → fields", () => {
     ])
       expect(isSessionGone(failure(code, null, 401)), code).toBe(true);
     expect(isSessionGone(new Error("x"))).toBe(false);
+  });
+});
+
+describe("validatePhoneConfirm (step 2 of a phone change)", () => {
+  const both = { needsCode: true, needsPassword: true };
+  it("asks for the code and the password", () => {
+    const errors = validatePhoneConfirm(
+      { code: "", currentPassword: "" },
+      both,
+    );
+    expect(errors.code).toBeTruthy();
+    expect(errors.currentPassword).toBeTruthy();
+  });
+  it("accepts a 6-digit code (also Arabic digits) with a password", () => {
+    expect(
+      validatePhoneConfirm({ code: "١٢٣٤٥٦", currentPassword: "x" }, both),
+    ).toEqual({});
+  });
+  it("skips the code once accepted, and the password for Google accounts", () => {
+    expect(
+      validatePhoneConfirm(
+        { code: "", currentPassword: "x" },
+        { needsCode: false, needsPassword: true },
+      ),
+    ).toEqual({});
+    expect(
+      validatePhoneConfirm(
+        { code: "123456", currentPassword: "" },
+        { needsCode: true, needsPassword: false },
+      ),
+    ).toEqual({});
   });
 });

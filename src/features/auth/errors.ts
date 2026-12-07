@@ -3,11 +3,13 @@
  * server actions map with it and the tests cover every code. The backend's Arabic
  * message always wins; the local fallback is only for codes without one.
  */
-import { ApiError, errorMessage } from "@/lib/errors";
+import { t } from "@/i18n";
+import { ApiError, errorMessage, fallbackMessage } from "@/lib/errors";
 
 export type AuthField =
   | "name"
   | "phone"
+  | "code"
   | "password"
   | "currentPassword"
   | "newPassword"
@@ -23,7 +25,11 @@ export type FormErrorKind =
   /** ACCOUNT_DISABLED: with the store's contact. */
   | "disabled"
   /** Google signup token expired: start again at /login. */
-  | "signupExpired";
+  | "signupExpired"
+  /** OTP_EXPIRED / OTP_TOO_MANY_ATTEMPTS: this code is dead, ask for a new one. */
+  | "otpRestart"
+  /** PHONE_NOT_VERIFIED: the verification is gone, go back and verify the phone again. */
+  | "otpUnverified";
 
 export type FormError = { kind: FormErrorKind; message: string };
 
@@ -50,6 +56,7 @@ export type MapOptions = {
 const BACKEND_FIELDS: Record<string, AuthField> = {
   name: "name",
   phone: "phone",
+  code: "code",
   password: "password",
   current_password: "currentPassword",
   new_password: "newPassword",
@@ -76,6 +83,15 @@ function retryAfterOf(error: ApiError): number | null {
   return null;
 }
 
+function attemptsLeftOf(error: ApiError): number | null {
+  const details = error.details;
+  if (typeof details === "object" && details !== null) {
+    const value = (details as Record<string, unknown>).attempts_left;
+    if (typeof value === "number" && value >= 0) return value;
+  }
+  return null;
+}
+
 export function mapAuthError(
   error: unknown,
   options: MapOptions = {},
@@ -88,7 +104,38 @@ export function mapAuthError(
   switch (error.code) {
     case "PHONE_TAKEN":
     case "INVALID_PHONE":
+    case "SAME_PHONE":
+    case "PHONE_NOT_ON_WHATSAPP":
       return failure({ fieldErrors: { phone: message } });
+    case "OTP_INVALID": {
+      const left = attemptsLeftOf(error);
+      // The last wrong guess killed the code: nothing left to retry, ask for a new one.
+      if (left === 0)
+        return failure({
+          formError: {
+            kind: "otpRestart",
+            message: fallbackMessage("OTP_TOO_MANY_ATTEMPTS") ?? message,
+          },
+        });
+      return failure({
+        fieldErrors: {
+          code:
+            left === null
+              ? message
+              : `${message} ${t("auth.otp.attemptsLeft")} ${left}`,
+        },
+      });
+    }
+    case "OTP_EXPIRED":
+    case "OTP_TOO_MANY_ATTEMPTS":
+      return failure({ formError: { kind: "otpRestart", message } });
+    case "OTP_RESEND_TOO_SOON":
+      return failure({
+        formError: { kind: "rateLimited", message },
+        retryAfter: retryAfterOf(error) ?? 60,
+      });
+    case "PHONE_NOT_VERIFIED":
+      return failure({ formError: { kind: "otpUnverified", message } });
     case "WEAK_PASSWORD":
     case "SAME_PASSWORD":
       return failure({ fieldErrors: { [passwordField]: message } });

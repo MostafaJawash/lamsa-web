@@ -8,7 +8,7 @@ import {
 } from "react";
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 
-import type { AuthResult, FormError } from "../errors";
+import type { AuthFailure, AuthResult, FormError } from "../errors";
 
 /** The `next` parameter of the current URL (validated again by the server action). */
 export function currentNext(): string | null {
@@ -39,10 +39,15 @@ export function useHydrated(): boolean {
   );
 }
 
-/** TOO_MANY_ATTEMPTS: seconds left until `deadline` (ms), ticking every second. */
-function useLock() {
-  const [deadline, setDeadline] = useState<number | null>(null);
-  const [secondsLeft, setSecondsLeft] = useState(0);
+/**
+ * TOO_MANY_ATTEMPTS: seconds left until `deadline` (ms), ticking every second. `initial`:
+ * a countdown that is already running when the component appears (the resend cooldown).
+ */
+export function useLock(initial = 0) {
+  const [deadline, setDeadline] = useState<number | null>(() =>
+    initial > 0 ? Date.now() + initial * 1000 : null,
+  );
+  const [secondsLeft, setSecondsLeft] = useState(initial);
   useEffect(() => {
     if (deadline === null) return;
     const timer = setInterval(() => {
@@ -63,39 +68,53 @@ function useLock() {
  * Submits a react-hook-form form to an auth server action: one submit at a time
  * (pending), server field errors on their fields (the first one focused), the form
  * error, and the TOO_MANY_ATTEMPTS lock with its countdown. On success the action
- * redirects, so there is nothing to do here.
+ * redirects, so there is nothing to do here, except for a first step that answers `ok`
+ * with something to show (`onOk`: the phone verification's challenge).
  */
-export function useAuthSubmit<T extends FieldValues>(
+export function useAuthSubmit<
+  T extends FieldValues,
+  R extends AuthResult = AuthResult,
+>(
   form: UseFormReturn<T>,
-  action: (values: T, next: string | null) => Promise<AuthResult>,
+  action: (values: T, next: string | null) => Promise<R>,
   fieldOrder: readonly Path<T>[],
+  onOk?: (result: Extract<R, { ok: true }>) => void,
 ) {
   const [pending, startTransition] = useTransition();
   const [formError, setFormError] = useState<FormError | null>(null);
   const { secondsLeft, lock } = useLock();
   const locked = secondsLeft > 0;
 
+  /** Shows a failure the way a failed submit does (also one that comes from a later step). */
+  const applyFailure = (result: AuthFailure) => {
+    const fields = fieldOrder.filter(
+      (field) => result.fieldErrors[field as keyof typeof result.fieldErrors],
+    );
+    for (const field of fields) {
+      form.setError(field, {
+        type: "server",
+        message:
+          result.fieldErrors[field as keyof typeof result.fieldErrors] ?? "",
+      });
+    }
+    if (fields[0]) form.setFocus(fields[0]);
+    setFormError(result.formError);
+    lock(result.retryAfter);
+  };
+
   const onSubmit = form.handleSubmit((values) => {
     if (pending || locked) return;
     setFormError(null);
     startTransition(async () => {
       const result = await action(values, currentNext());
-      if (!result || result.ok) return;
-      const fields = fieldOrder.filter(
-        (field) => result.fieldErrors[field as keyof typeof result.fieldErrors],
-      );
-      for (const field of fields) {
-        form.setError(field, {
-          type: "server",
-          message:
-            result.fieldErrors[field as keyof typeof result.fieldErrors] ?? "",
-        });
+      if (!result) return;
+      if (result.ok) {
+        onOk?.(result as Extract<R, { ok: true }>);
+        return;
       }
-      if (fields[0]) form.setFocus(fields[0]);
-      setFormError(result.formError);
-      lock(result.retryAfter);
+      applyFailure(result);
     });
   });
 
-  return { onSubmit, pending, formError, secondsLeft, locked };
+  return { onSubmit, pending, formError, secondsLeft, locked, applyFailure };
 }

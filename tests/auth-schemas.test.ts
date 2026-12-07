@@ -5,6 +5,8 @@ import {
   combinePhone,
   linkGoogleSchema,
   loginSchema,
+  normalizeCode,
+  otpStepSchema,
   passwordRules,
   phoneForms,
   registerSchema,
@@ -104,6 +106,28 @@ describe("linkGoogleSchema", () => {
     expect(linkGoogleSchema.safeParse({ password: "abc" }).success).toBe(true);
     expect(
       linkGoogleSchema.safeParse({ password: "x".repeat(1025) }).success,
+    ).toBe(false);
+  });
+});
+
+describe("phone verification code", () => {
+  it("normalizes Arabic-Indic and Persian digits and spaces", () => {
+    expect(normalizeCode("١٢٣ ٤٥٦")).toBe("123456");
+    expect(normalizeCode("۱۲۳۴")).toBe("1234");
+  });
+
+  it("accepts 4 to 8 digits only", () => {
+    const ok = (code: string) =>
+      otpStepSchema.safeParse({ challengeId: "c", code }).success;
+    expect(ok("1234")).toBe(true);
+    expect(ok("١٢٣٤٥٦")).toBe(true);
+    expect(ok("12345678")).toBe(true);
+    expect(ok("123")).toBe(false);
+    expect(ok("123456789")).toBe(false);
+    expect(ok("12ab56")).toBe(false);
+    expect(ok("")).toBe(false);
+    expect(
+      otpStepSchema.safeParse({ challengeId: "", code: "123456" }).success,
     ).toBe(false);
   });
 });

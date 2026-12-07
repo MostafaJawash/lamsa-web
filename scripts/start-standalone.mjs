@@ -2,7 +2,7 @@
 // The standalone server neither includes static assets nor reads .env files, so this copies
 // the assets next to it (as the Docker image will) and loads the env files the way
 // `next start` would. Variables already set in the environment always win.
-// Usage: npm run start [-- --port 3100]
+// Usage: npm run start [-- --port 3110]
 import { spawn } from "node:child_process";
 import { cpSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";

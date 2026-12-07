@@ -52,3 +52,6 @@ next-env.d.ts
 
 # python
 __pycache__/
+
+# e2e: verification codes the e2e backend logged (e2e/support/otp-backend.mjs)
+/e2e/otp.log

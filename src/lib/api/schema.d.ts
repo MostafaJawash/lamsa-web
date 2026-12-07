@@ -187,6 +187,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/phone-otp/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Code
+         * @description Send a verification code to the phone (WhatsApp). For a new account; for a Google signup
+         *     also send the signup_token. Errors: 409 PHONE_TAKEN, 422 PHONE_NOT_ON_WHATSAPP,
+         *     429 OTP_RESEND_TOO_SOON / TOO_MANY_ATTEMPTS (Retry-After), 503 OTP_UNAVAILABLE.
+         */
+        post: operations["request_code_api_v1_auth_phone_otp_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/phone-otp/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Code
+         * @description Check the code. Returns verification_token (valid for a few minutes, usable once), which
+         *     /auth/register, /auth/google/complete or /users/me/phone require as phone_verification_token.
+         *     Errors: 422 OTP_INVALID (details.attempts_left) / OTP_EXPIRED, 429 OTP_TOO_MANY_ATTEMPTS.
+         */
+        post: operations["verify_code_api_v1_auth_phone_otp_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/phone-otp/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Channel Status
+         * @description available=false: the sending channel is down. Show a "registration is paused" message
+         *     instead of the phone screen (existing users can still log in).
+         */
+        get: operations["channel_status_api_v1_auth_phone_otp_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/phone/otp/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Change Code
+         * @description Send a code to the NEW phone for a phone change. Verify it with /auth/phone-otp/verify.
+         */
+        post: operations["request_change_code_api_v1_users_me_phone_otp_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me": {
         parameters: {
             query?: never;
@@ -3447,6 +3532,8 @@ export interface components {
             name: string;
             /** Phone */
             phone: string;
+            /** Phone Verification Token */
+            phone_verification_token?: string | null;
             /** Device Name */
             device_name?: string | null;
         };
@@ -3916,6 +4003,55 @@ export interface components {
             /** Is Legacy */
             is_legacy: boolean;
         };
+        /** OtpChallengeOut */
+        OtpChallengeOut: {
+            /** Challenge Id */
+            challenge_id: string;
+            /**
+             * Expires In
+             * @description Seconds until the code expires
+             */
+            expires_in: number;
+            /**
+             * Resend After
+             * @description Seconds before another code can be requested for this phone
+             */
+            resend_after: number;
+        };
+        /** OtpRequest */
+        OtpRequest: {
+            /** Phone */
+            phone: string;
+            /** Signup Token */
+            signup_token?: string | null;
+        };
+        /** OtpStatusOut */
+        OtpStatusOut: {
+            /**
+             * Available
+             * @description false: the channel is down, do not show the phone screen's send button
+             */
+            available: boolean;
+            /** Message */
+            message?: string | null;
+        };
+        /** OtpVerifiedOut */
+        OtpVerifiedOut: {
+            /**
+             * Verification Token
+             * @description Send it as phone_verification_token to register / google complete / phone change
+             */
+            verification_token: string;
+            /** Expires In */
+            expires_in: number;
+        };
+        /** OtpVerifyRequest */
+        OtpVerifyRequest: {
+            /** Challenge Id */
+            challenge_id: string;
+            /** Code */
+            code: string;
+        };
         /** Page[AdminBrandOut] */
         Page_AdminBrandOut_: {
             /** Items */
@@ -4027,6 +4163,13 @@ export interface components {
             phone: string;
             /** Current Password */
             current_password?: string | null;
+            /** Phone Verification Token */
+            phone_verification_token?: string | null;
+        };
+        /** PhoneChangeOtpRequest */
+        PhoneChangeOtpRequest: {
+            /** Phone */
+            phone: string;
         };
         /** PreferencesOut */
         PreferencesOut: {
@@ -4347,6 +4490,8 @@ export interface components {
             phone: string;
             /** Password */
             password: string;
+            /** Phone Verification Token */
+            phone_verification_token?: string | null;
             /** Device Name */
             device_name?: string | null;
         };
@@ -4912,6 +5057,125 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokenPair"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_code_api_v1_auth_phone_otp_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OtpRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtpChallengeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_code_api_v1_auth_phone_otp_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OtpVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtpVerifiedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    channel_status_api_v1_auth_phone_otp_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtpStatusOut"];
+                };
+            };
+        };
+    };
+    request_change_code_api_v1_users_me_phone_otp_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneChangeOtpRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtpChallengeOut"];
                 };
             };
             /** @description Validation Error */

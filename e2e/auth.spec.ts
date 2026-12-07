@@ -10,6 +10,7 @@ import {
 import {
   type Accounts,
   cookieValue,
+  enterCode,
   expect,
   fillLogin,
   ready,
@@ -72,6 +73,8 @@ test.describe("register and login", () => {
     await page.locator('[data-field="password"]:visible').fill(PASSWORD);
     await expect(rules.nth(0)).toHaveClass(/ok/);
     await submitButton(page).click();
+    // Step 2: the code sent to the phone (read from the e2e backend's log).
+    await enterCode(page, phone.e164);
     await page.waitForURL("/categories");
 
     await expect(page.locator(".lm-acct span:visible")).toHaveText("e2e-ليلى");
@@ -330,7 +333,7 @@ test.describe("gates and redirects", () => {
       await fillLogin(page, user.national, PASSWORD);
       await page.waitForURL((url) => url.pathname !== "/login");
       const landed = new URL(page.url());
-      expect(landed.host).toBe("localhost:3100");
+      expect(landed.host).toBe("localhost:3110");
       // "/" or a harmless same-site path (the encoded one is just an unknown page).
       expect(["/", "/%2F%2Fevil.example"]).toContain(landed.pathname);
     });

@@ -14,7 +14,13 @@ for (const name of [
   process.env[name] = "";
 }
 
-const PORT = 3100;
+// The e2e backend (see e2e/support/otp-backend.mjs): the real app on its own port, so the
+// developer's backend keeps its own OTP channel while the tests read the codes from a log.
+const BACKEND_PORT = 8001;
+const API_BASE_URL = `http://127.0.0.1:${BACKEND_PORT}/api/v1`;
+
+// Not 3100: the OTP WhatsApp sidecar listens there on a developer machine.
+const PORT = 3110;
 const DOWN_PORT = 3101;
 const DEV_PORT = 3102;
 const CAPTURE_PORT = 3199;
@@ -105,6 +111,12 @@ export default defineConfig({
     },
   ],
   webServer: [
+    {
+      command: `node e2e/support/otp-backend.mjs ${BACKEND_PORT}`,
+      url: `http://127.0.0.1:${BACKEND_PORT}/health`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 90_000,
+    },
     ...(PHASE === "all" || PHASE === "production"
       ? [
           {
@@ -112,7 +124,7 @@ export default defineConfig({
             url: `http://localhost:${PORT}`,
             reuseExistingServer: !process.env.CI,
             timeout: 60_000,
-            env: { WEB_TRUST_PROXY_HEADERS: "true" },
+            env: { WEB_TRUST_PROXY_HEADERS: "true", API_BASE_URL },
           },
         ]
       : []),
@@ -135,7 +147,7 @@ export default defineConfig({
     ...(PHASE === "all" || PHASE === "auth-dev"
       ? [
           {
-            command: `node e2e/support/capture-server.mjs ${CAPTURE_PORT}`,
+            command: `node e2e/support/capture-server.mjs ${CAPTURE_PORT} http://127.0.0.1:${BACKEND_PORT}`,
             url: `http://127.0.0.1:${CAPTURE_PORT}/__captured`,
             reuseExistingServer: !process.env.CI,
             timeout: 30_000,
