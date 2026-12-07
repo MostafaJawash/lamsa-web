@@ -31,6 +31,7 @@
     "login": "تسجيل الدخول",
     "register": "إنشاء حساب",
     "completeProfile": "أكمل بياناتك",
+    "linkGoogle": "ربط حساب Google",
     "account": "حسابي",
     "addresses": "عناويني",
     "orders": "طلباتي",
@@ -112,6 +113,8 @@
     "PASSWORD_CHANGE_REQUIRED": "يجب تغيير كلمة المرور المؤقتة أولًا.",
     "GOOGLE_TOKEN_INVALID": "تعذّر التحقق من حساب Google. حاول مرة أخرى.",
     "ALREADY_REGISTERED": "حساب Google هذا مسجّل من قبل. سجّل دخولك.",
+    "GOOGLE_LINK_PASSWORD_INCORRECT": "كلمة المرور غير صحيحة. لم يتم ربط حساب Google.",
+    "GOOGLE_EMAIL_AMBIGUOUS": "هذا البريد مرتبط بأكثر من حساب. سجّل الدخول برقم الهاتف أو تواصل مع المتجر.",
     "INVALID_PHONE": "رقم الهاتف غير صحيح.",
     "PHONE_TAKEN": "رقم الهاتف مستخدم في حساب آخر.",
     "WEAK_PASSWORD": "كلمة المرور ضعيفة.",
@@ -517,6 +520,11 @@
       "submit": "متابعة",
       "expired": "انتهت مهلة التسجيل بـ Google. ابدأ من جديد.",
       "restart": "العودة إلى تسجيل الدخول"
+    },
+    "link": {
+      "lead": "يوجد حساب في المتجر بنفس هذا البريد. أدخل كلمة مرور ذلك الحساب مرة واحدة لنربطه بـ Google، وبعدها تدخل بالطريقتين.",
+      "googleAccount": "حساب Google:",
+      "submit": "ربط ومتابعة"
     },
     "change": {
       "lead": "اختر كلمة مرور جديدة لحسابك.",

@@ -2,6 +2,7 @@
 export const LOGIN_PATH = "/login";
 export const REGISTER_PATH = "/register";
 export const COMPLETE_PROFILE_PATH = "/complete-profile";
+export const LINK_GOOGLE_PATH = "/link-google";
 export const ACCOUNT_PATH = "/account";
 export const CHANGE_PASSWORD_PATH = "/account/change-password";
 

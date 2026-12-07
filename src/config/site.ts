@@ -155,6 +155,7 @@ function titleFor(pathname: string): MessageKey | null {
     "/login": "pages.login",
     "/register": "pages.register",
     "/complete-profile": "pages.completeProfile",
+    "/link-google": "pages.linkGoogle",
     "/account": "pages.account",
     "/account/addresses": "pages.addresses",
     "/account/orders": "pages.orders",
@@ -195,9 +196,13 @@ function tabFor(pathname: string): TabKey | null {
   if (isUnder(pathname, "/cart") || isUnder(pathname, "/checkout"))
     return "cart";
   if (
-    ["/account", "/login", "/register", "/complete-profile"].some((base) =>
-      isUnder(pathname, base),
-    )
+    [
+      "/account",
+      "/login",
+      "/register",
+      "/complete-profile",
+      "/link-google",
+    ].some((base) => isUnder(pathname, base))
   ) {
     return "account";
   }

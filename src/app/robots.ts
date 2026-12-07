@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
         "/checkout",
         "/favorites",
         "/complete-profile",
+        "/link-google",
         "/search",
         "/api/",
       ],
