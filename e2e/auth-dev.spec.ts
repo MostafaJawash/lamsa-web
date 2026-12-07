@@ -1,4 +1,12 @@
-import { PASSWORD, registerViaApi, uniquePhone } from "./support/backend";
+import { randomBytes } from "node:crypto";
+
+import {
+  loginViaApi,
+  PASSWORD,
+  registerViaApi,
+  setEmailInDb,
+  uniquePhone,
+} from "./support/backend";
 import {
   cookieValue,
   expect,
@@ -62,6 +70,68 @@ test("Google dev: a new user completes the profile, then comes back", async ({
   await clickDevGoogle(page);
   await page.waitForURL("/", { timeout: 60_000 });
   await expect(page.locator(".lm-acct span:visible")).toHaveText("e2e-google");
+});
+
+test("Google dev: an email that matches a phone account asks for its password, then links", async ({
+  page,
+  accounts,
+  context,
+  baseURL,
+}) => {
+  // A phone account whose email is the one the dev Google token carries.
+  const sub = randomBytes(8).toString("hex"); // a fresh Google subject per run
+  const user = uniquePhone();
+  accounts.phone(user.e164);
+  await registerViaApi("e2e-link", user.e164, PASSWORD);
+  setEmailInDb(user.e164, `dev-${sub}@example.test`);
+  await context.addCookies([
+    { name: "lamsa_devg", value: sub, url: baseURL ?? "http://localhost:3000" },
+  ]);
+
+  await clickDevGoogle(page);
+  await page.waitForURL("/link-google", { timeout: 60_000 });
+
+  // The link token: its own short-lived httpOnly cookie, never in the URL or the page.
+  const link = (await page.context().cookies()).find(
+    (cookie) => cookie.name === "lamsa_gl",
+  );
+  expect(link?.httpOnly).toBe(true);
+  expect((link?.expires ?? 0) - Date.now() / 1000).toBeLessThanOrEqual(600);
+  expect(await page.content()).not.toContain(link?.value ?? "-");
+  expect(await cookieValue(page, "lamsa_su")).toBeUndefined();
+  await ready(page);
+  await expect(page.locator(".lm-hint")).toContainText(
+    `dev-${sub}@example.test`,
+  );
+
+  // A wrong password: under the field, still on the page, nothing linked.
+  await page.locator('[data-field="password"]:visible').fill("Wrong-pass-9999");
+  await submitButton(page).click();
+  await expect(
+    page.locator('[data-field-error="password"]:visible'),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/link-google$/);
+
+  // The right one: signed in as the phone account, the link cookie is gone.
+  await page.locator('[data-field="password"]:visible').fill(PASSWORD);
+  await submitButton(page).click();
+  await page.waitForURL("/", { timeout: 60_000 });
+  await expect(page.locator(".lm-acct span:visible")).toHaveText("e2e-link");
+  expect(await cookieValue(page, "lamsa_gl")).toBeUndefined();
+  await page.goto("/account");
+  await expect(page.locator(".lm-profile .meta").last()).not.toHaveText(
+    "سجّلت الدخول عبر Google",
+  ); // auth_provider stays "phone"
+  await page
+    .locator(".lm-profile button", { hasText: /^تسجيل الخروج$/ })
+    .click();
+  await page.waitForURL("/");
+
+  // Both ways work now: Google goes straight in, and so does the password.
+  await clickDevGoogle(page);
+  await page.waitForURL("/", { timeout: 60_000 });
+  await expect(page.locator(".lm-acct span:visible")).toHaveText("e2e-link");
+  expect((await loginViaApi(user.e164, PASSWORD)).user.phone).toBe(user.e164);
 });
 
 test("Google dev: PHONE_TAKEN on complete-profile", async ({

@@ -42,7 +42,7 @@ export type MapOptions = {
   passwordField?: AuthField;
   /** INVALID_CREDENTIALS on a field (current password) instead of the form. */
   credentialsField?: AuthField;
-  /** Google signup: TOKEN_EXPIRED / TOKEN_INVALID mean "start again". */
+  /** Google signup / link: TOKEN_EXPIRED / TOKEN_INVALID mean "start again". */
   signup?: boolean;
 };
 
@@ -102,6 +102,8 @@ export function mapAuthError(
           [options.credentialsField ?? "currentPassword"]: message,
         },
       });
+    case "GOOGLE_LINK_PASSWORD_INCORRECT":
+      return failure({ fieldErrors: { password: message } });
     case "ALREADY_REGISTERED":
       return failure({ formError: { kind: "alreadyRegistered", message } });
     case "TOO_MANY_ATTEMPTS":

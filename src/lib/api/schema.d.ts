@@ -64,6 +64,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/google/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Google Link
+         * @description Link Google to the phone account with the same email by confirming its password once.
+         *     Wrong password: 401 GOOGLE_LINK_PASSWORD_INCORRECT (counts toward the login rate limit).
+         */
+        post: operations["google_link_api_v1_auth_google_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/google/complete": {
         parameters: {
             query?: never;
@@ -3429,6 +3450,15 @@ export interface components {
             /** Device Name */
             device_name?: string | null;
         };
+        /** GoogleLinkRequest */
+        GoogleLinkRequest: {
+            /** Link Token */
+            link_token: string;
+            /** Password */
+            password: string;
+            /** Device Name */
+            device_name?: string | null;
+        };
         /** GoogleLoginRequest */
         GoogleLoginRequest: {
             /** Id Token */
@@ -3448,6 +3478,13 @@ export interface components {
             /** Signup Token */
             signup_token?: string | null;
             profile?: components["schemas"]["GoogleProfile"] | null;
+            /**
+             * Link Required
+             * @default false
+             */
+            link_required: boolean;
+            /** Link Token */
+            link_token?: string | null;
         };
         /** GoogleProfile */
         GoogleProfile: {
@@ -4694,6 +4731,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GoogleLoginResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    google_link_api_v1_auth_google_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenPair"];
                 };
             };
             /** @description Validation Error */

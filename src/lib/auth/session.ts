@@ -14,6 +14,8 @@ import type { Schema } from "@/lib/api/types";
  * - password-change flag: set while `user.must_change_password` is true, so the proxy
  *   can send the visitor to /account/change-password without calling the backend.
  * - Google signup: the `signup_token` (+ the Google name for the form) for 10 minutes.
+ * - Google link: the `link_token` (+ the Google email) for 10 minutes, set when the Google
+ *   email matches a phone account whose password must be confirmed.
  *
  * All httpOnly, SameSite=Lax, path "/". In production Secure with the `__Host-` prefix
  * (no Domain), so no subdomain can set or overwrite them; locally (http) without it.
@@ -45,6 +47,7 @@ export function cookieConfig(production: boolean) {
       refresh: `${prefix}lamsa_rt`,
       passwordChange: `${prefix}lamsa_pwc`,
       signup: `${prefix}lamsa_su`,
+      googleLink: `${prefix}lamsa_gl`,
     },
     options(maxAge: number): SessionCookieOptions {
       return {
@@ -64,6 +67,7 @@ export const ACCESS_TOKEN_COOKIE = config.names.access;
 export const REFRESH_TOKEN_COOKIE = config.names.refresh;
 export const PASSWORD_CHANGE_COOKIE = config.names.passwordChange;
 export const SIGNUP_COOKIE = config.names.signup;
+export const GOOGLE_LINK_COOKIE = config.names.googleLink;
 /** Development only: the stable fake Google subject of the dev sign-in button. */
 export const DEV_GOOGLE_COOKIE = "lamsa_devg";
 
@@ -174,4 +178,37 @@ export async function readGoogleSignup(): Promise<GoogleSignup | null> {
 
 export async function clearGoogleSignup(): Promise<void> {
   (await cookies()).set(SIGNUP_COOKIE, "", config.options(0));
+}
+
+/** What the Google link cookie holds: the token and the email shown on the form. */
+export type GoogleLink = { linkToken: string; email: string | null };
+
+/** Same lifetime as the signup cookie: the backend's link_token lives as long. */
+export async function setGoogleLink(link: GoogleLink): Promise<void> {
+  const value = Buffer.from(JSON.stringify(link), "utf8").toString("base64url");
+  (await cookies()).set(
+    GOOGLE_LINK_COOKIE,
+    value,
+    config.options(SIGNUP_MAX_AGE),
+  );
+}
+
+export async function readGoogleLink(): Promise<GoogleLink | null> {
+  const raw = (await cookies()).get(GOOGLE_LINK_COOKIE)?.value;
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(
+      Buffer.from(raw, "base64url").toString("utf8"),
+    );
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const { linkToken, email } = parsed as Record<string, unknown>;
+    if (typeof linkToken !== "string" || !linkToken) return null;
+    return { linkToken, email: typeof email === "string" ? email : null };
+  } catch {
+    return null;
+  }
+}
+
+export async function clearGoogleLink(): Promise<void> {
+  (await cookies()).set(GOOGLE_LINK_COOKIE, "", config.options(0));
 }

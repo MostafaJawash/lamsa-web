@@ -28,6 +28,7 @@ describe("navState", () => {
     expect(navState("/checkout/success/45").tab).toBe("cart");
     expect(navState("/login").tab).toBe("account");
     expect(navState("/complete-profile").tab).toBe("account");
+    expect(navState("/link-google").tab).toBe("account");
     expect(navState("/account/orders/4").tab).toBe("account");
   });
 

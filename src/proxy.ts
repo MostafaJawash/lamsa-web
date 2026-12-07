@@ -33,12 +33,14 @@ import {
   isGuestOnlyPath,
   isPasswordChangePath,
   isProtectedPath,
+  LINK_GOOGLE_PATH,
   LOGIN_PATH,
 } from "@/lib/auth/paths";
 import { refresher } from "@/lib/auth/refresh";
 import {
   ACCESS_TOKEN_COOKIE,
   clearedSessionCookieSpecs,
+  GOOGLE_LINK_COOKIE,
   PASSWORD_CHANGE_COOKIE,
   REFRESH_TOKEN_COOKIE,
   sessionCookieSpecs,
@@ -68,7 +70,8 @@ import {
  *    - /account/*, /checkout/* without a session → /login?next=<path>;
  *    - temporary password (`lamsa_pwc`) → /account/change-password?next=<path>;
  *    - /login, /register with a valid session (GET /users/me) → next or "/";
- *    - /complete-profile without the Google signup cookie → /login.
+ *    - /complete-profile without the Google signup cookie → /login;
+ *    - /link-google without the Google link cookie → /login.
  * 4. Guest cart and favorites cookies (see src/features/cart): a malformed one is
  *    reset; after a failed merge at login (marker cookie), the merge is retried once
  *    here with the session; the flash cookie of a redirect (a toast) is handed to the
@@ -319,6 +322,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     return redirectTo(withNext(CHANGE_PASSWORD_PATH, here));
 
   if (pathname === COMPLETE_PROFILE_PATH && !request.cookies.has(SIGNUP_COOKIE))
+    return redirectTo(LOGIN_PATH);
+
+  if (pathname === LINK_GOOGLE_PATH && !request.cookies.has(GOOGLE_LINK_COOKIE))
     return redirectTo(LOGIN_PATH);
 
   const merged = await syncGuestData(request, session, client, changes);

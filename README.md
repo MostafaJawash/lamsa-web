@@ -27,7 +27,7 @@ messages/ar.json            All UI texts (Arabic), read through t()
 src/
   app/                      Routes only (pages, layouts, route handlers, metadata files)
     (shop)/                 Shop pages in the .pg box: home, /categories, /c, /brands, /p, /new, /sale, /search, /cart, /favorites
-    (auth)/                 Login, register, complete-profile (Google onboarding) in the narrow .auth block
+    (auth)/                 Login, register, complete-profile (Google onboarding), link-google (Google + an existing phone account) in the narrow .auth block
     (account)/account/      Account pages with the account navigation
     checkout/               Checkout and the success page
     (account)/account/orders, addresses   Orders list and order page, address book
@@ -117,6 +117,7 @@ In the proxy, from the cookies (optimistic; pages re-check with `requireUser()`)
 - A temporary password (`lamsa_pwc`) → every page except `/account/change-password` redirects there (with `?next=`). The page explains that the store gave a temporary password and offers only "تسجيل الخروج": until the password is changed, the backend blocks `logout-all` and everything else except `/users/me`, change password, logout and refresh.
 - `/login` and `/register` with a session the backend accepts (`GET /users/me`) → `next` or `/`. A rejected session is cleared, so a stale cookie can't bounce the visitor between `/login` and `/`.
 - `/complete-profile` without the Google signup cookie → `/login`.
+- `/link-google` without the Google link cookie → `/login`.
 
 Every `next` goes through `safeNext()` (`src/lib/auth/next-param.ts`): only same-site paths starting with `/` (not `//` or `/\`, no backslashes or control characters, same origin once resolved); anything else becomes `/`. Server actions rely on the Origin check built into Next.js; there are no state-changing route handlers.
 
@@ -144,9 +145,10 @@ The backend's Arabic message always wins. Buttons are disabled while pending and
 ### Google sign-in
 
 - With `NEXT_PUBLIC_GOOGLE_CLIENT_ID`: the official Google Identity Services button, loaded only on `/login` and `/register` (`afterInteractive`), in Google's own styling (outline, "continue with", Arabic). The ID token goes to a server action → `POST /auth/google`. Registered: session and redirect. Not registered: the `signup_token` goes into its own 10-minute httpOnly cookie, and the visitor continues at `/complete-profile` (name prefilled from Google, plus the phone).
+- **Same email as a phone account** (Google-verified): the backend answers `link_required` with a `link_token`, which goes into its own 10-minute httpOnly cookie (`lamsa_gl`), and the visitor continues at `/link-google` to confirm **that account's password once** (`linkGoogle` server action → `POST /auth/google/link`). The account keeps its password login (it is still a phone account), so it can sign in either way. A wrong password shows under the field and keeps the cookie (the attempts share the login rate limit and its countdown); an expired token clears it and offers to start again; an email on several accounts is refused by the backend (`GOOGLE_EMAIL_AMBIGUOUS`).
 - Without it: in development a "دخول تجريبي بـ Google" button (prototype `.btn.google`) sends `dev-google|<sub>|<email>|<name>`, which needs the backend's `GOOGLE_DEV_MODE=true`. The sub is random once and kept in `lamsa_devg`, so repeated clicks are the same user. In production Google is hidden.
 - **Google Cloud setup:** APIs & Services → Credentials → Create credentials → OAuth client ID → **Web application**. Authorized JavaScript origins: `http://localhost:3000` and `http://localhost` (development) and the production origin `https://<domain>`. No redirect URIs are needed (popup mode). Put the client id in `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (then rebuild) **and** add the same id to the backend's `GOOGLE_CLIENT_IDS`.
-- CSP (still a TODO in `next.config.ts`): allow `https://accounts.google.com/gsi/client` (script), `https://accounts.google.com/gsi/` (frame, connect) and `https://accounts.google.com/gsi/style` (style).
+- While the consent screen is in Testing mode only the listed test users can sign in. CSP (still a TODO in `next.config.ts`; none is sent today, so nothing blocks Google): allow `https://accounts.google.com/gsi/client` (script), `https://accounts.google.com/gsi/` (frame, connect) and `https://accounts.google.com/gsi/style` (style).
 
 ### Session-dependent UI
 
@@ -310,7 +312,7 @@ The limits are `guestLimits` in `src/config/site.ts` (the backend defaults). An 
 
 ### Merge after login
 
-`src/features/cart/merge.ts`: login, register, Google, complete-profile and the forced password change call `POST /favorites/merge`, then `POST /cart/merge` with the cookies, then clear them (favorites first: merging them twice is harmless). A failure never blocks the sign-in: the cookies stay and `__Host-lamsa_gmerge` asks the proxy to retry **once** on the next page view. The result is a one-shot toast: "أعدنا <counted products> إلى سلتك" (lines added, merged or capped), plus "عُدّلت بعض المنتجات وفقًا للمخزون المتوفر" when anything was capped or skipped. Nothing merged: no toast.
+`src/features/cart/merge.ts`: login, register, Google, complete-profile, link-google and the forced password change call `POST /favorites/merge`, then `POST /cart/merge` with the cookies, then clear them (favorites first: merging them twice is harmless). A failure never blocks the sign-in: the cookies stay and `__Host-lamsa_gmerge` asks the proxy to retry **once** on the next page view. The result is a one-shot toast: "أعدنا <counted products> إلى سلتك" (lines added, merged or capped), plus "عُدّلت بعض المنتجات وفقًا للمخزون المتوفر" when anything was capped or skipped. Nothing merged: no toast.
 
 **Flash toasts** (`src/features/cart/flash.ts`): `lamsa_flash` = `v1.<random id>.<kind>[.<a>[.<b>]]` (merge, cartAdded, favAdded, favRemoved, moved, error code). It is readable by JavaScript, so it never holds names, ids or tokens. The client controller shows it once (the id is remembered in sessionStorage) and deletes it. On a document request the proxy hands it to the page in a header and expires it, so a form posted without JavaScript shows it too, as a CSS-only toast.
 

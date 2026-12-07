@@ -82,6 +82,32 @@ export function registerViaApi(
   });
 }
 
+/**
+ * Sets the email of a phone account straight in the database. The API refuses the dev
+ * Google address (`dev-<sub>@example.test`, a reserved domain), but a real Google user has
+ * an address a phone account may share: this makes that match without a real mailbox.
+ */
+export function setEmailInDb(phone: string, email: string): void {
+  const script = `
+import asyncio, sys
+from sqlalchemy import text
+from app.db.session import SessionLocal, engine
+async def main():
+    try:
+        async with SessionLocal() as session:
+            await session.execute(text("UPDATE users SET email = :email WHERE phone = :phone"), {"email": sys.argv[1], "phone": sys.argv[2]})
+            await session.commit()
+    finally:
+        await engine.dispose()
+asyncio.run(main())
+`;
+  execFileSync(backendPython(), ["-c", script, email, phone], {
+    cwd: BACKEND_DIR,
+    stdio: "pipe",
+    env: { ...process.env, DEBUG: "false" },
+  });
+}
+
 export function loginViaApi(
   phone: string,
   password: string,

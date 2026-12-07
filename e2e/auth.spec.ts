@@ -343,6 +343,13 @@ test.describe("gates and redirects", () => {
     await page.waitForURL("/login");
   });
 
+  test("/link-google without the Google link cookie → /login", async ({
+    page,
+  }) => {
+    await page.goto("/link-google");
+    await page.waitForURL("/login");
+  });
+
   test("production hides Google without a client id", async ({ page }) => {
     await page.goto("/login");
     await expect(page.locator(".lm-or")).toHaveCount(0);

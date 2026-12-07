@@ -85,6 +85,25 @@ describe("mapAuthError", () => {
     );
   });
 
+  it("GOOGLE_LINK_PASSWORD_INCORRECT → under the password field", () => {
+    expect(
+      mapAuthError(apiError("GOOGLE_LINK_PASSWORD_INCORRECT")),
+    ).toMatchObject({ fieldErrors: { password: msg }, formError: null });
+  });
+
+  it("GOOGLE_EMAIL_AMBIGUOUS → the backend message on the form", () => {
+    expect(mapAuthError(apiError("GOOGLE_EMAIL_AMBIGUOUS"))).toMatchObject({
+      fieldErrors: {},
+      formError: { kind: "generic", message: msg },
+    });
+  });
+
+  it("expired Google link token → start again (same as signup)", () => {
+    expect(
+      mapAuthError(apiError("TOKEN_INVALID"), { signup: true }).formError?.kind,
+    ).toBe("signupExpired");
+  });
+
   it("VALIDATION_ERROR → details on their fields", () => {
     const error = apiError("VALIDATION_ERROR", {
       details: [

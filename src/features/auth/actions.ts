@@ -20,14 +20,21 @@ import type { Schema } from "@/lib/api/types";
 import { withAccess } from "@/lib/auth/action-session";
 import { needsRefresh } from "@/lib/auth/jwt";
 import { safeNext, withNext } from "@/lib/auth/next-param";
-import { CHANGE_PASSWORD_PATH, COMPLETE_PROFILE_PATH } from "@/lib/auth/paths";
 import {
+  CHANGE_PASSWORD_PATH,
+  COMPLETE_PROFILE_PATH,
+  LINK_GOOGLE_PATH,
+} from "@/lib/auth/paths";
+import {
+  clearGoogleLink,
   clearGoogleSignup,
   clearSession,
   DEV_GOOGLE_COOKIE,
+  readGoogleLink,
   readGoogleSignup,
   readTokens,
   sessionCookieOptions,
+  setGoogleLink,
   setGoogleSignup,
   setSession,
 } from "@/lib/auth/session";
@@ -40,6 +47,7 @@ import {
   combinePhone,
   completeProfileSchema,
   fieldErrorsOf,
+  linkGoogleSchema,
   loginSchema,
   registerSchema,
 } from "./schemas";
@@ -122,6 +130,15 @@ async function signInWithIdToken(
     return mapAuthError(error);
   }
   if (result.registered && result.tokens) return signedIn(result.tokens, next);
+  if (result.link_required && result.link_token) {
+    // A phone account has this email: its password must be confirmed once. The token stays
+    // in an httpOnly cookie, like the signup token.
+    await setGoogleLink({
+      linkToken: result.link_token,
+      email: result.profile?.email ?? null,
+    });
+    redirect(withNext(LINK_GOOGLE_PATH, next) as Route);
+  }
   if (!result.signup_token)
     return failure({
       formError: { kind: "generic", message: t("auth.google.failed") },
@@ -199,6 +216,42 @@ export async function completeProfile(
     return mapped;
   }
   await clearGoogleSignup();
+  return signedIn(pair, next);
+}
+
+/** Confirms the password of the phone account with the Google email, then links Google. */
+export async function linkGoogle(
+  input: unknown,
+  next: unknown,
+): Promise<AuthResult> {
+  const parsed = linkGoogleSchema.safeParse(input);
+  if (!parsed.success)
+    return failure({ fieldErrors: fieldErrorsOf(parsed.error) });
+  const link = await readGoogleLink();
+  if (!link)
+    return failure({
+      formError: { kind: "signupExpired", message: t("auth.complete.expired") },
+    });
+  let pair: TokenPair;
+  try {
+    const api = await getApi({ accessToken: null });
+    pair = await retryOnceIfBusy(() =>
+      unwrap(
+        api.POST("/auth/google/link", {
+          body: {
+            link_token: link.linkToken,
+            password: parsed.data.password,
+          },
+        }),
+      ),
+    );
+  } catch (error) {
+    const mapped = mapAuthError(error, { signup: true });
+    // An expired / stale token: start Google again. A wrong password keeps the cookie.
+    if (mapped.formError?.kind === "signupExpired") await clearGoogleLink();
+    return mapped;
+  }
+  await clearGoogleLink();
   return signedIn(pair, next);
 }
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   changePasswordSchema,
   combinePhone,
+  linkGoogleSchema,
   loginSchema,
   passwordRules,
   phoneForms,
@@ -93,6 +94,16 @@ describe("password rules (mirror the backend)", () => {
         newPassword: "Old-pass1",
         confirmPassword: "Old-pass1",
       }).success,
+    ).toBe(false);
+  });
+});
+
+describe("linkGoogleSchema", () => {
+  it("needs the account password, like the login password (1 to 1024 characters)", () => {
+    expect(linkGoogleSchema.safeParse({ password: "" }).success).toBe(false);
+    expect(linkGoogleSchema.safeParse({ password: "abc" }).success).toBe(true);
+    expect(
+      linkGoogleSchema.safeParse({ password: "x".repeat(1025) }).success,
     ).toBe(false);
   });
 });

@@ -128,6 +128,10 @@ export const loginSchema = z.object({
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
+/** Google link: the password of the phone account that has the same email. */
+export const linkGoogleSchema = z.object({ password: currentPassword });
+export type LinkGoogleInput = z.infer<typeof linkGoogleSchema>;
+
 export const registerSchema = z
   .object({ name, countryCode, phone, password: newPassword })
   .check(
