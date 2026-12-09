@@ -29,8 +29,8 @@
   --lamsa-hero-a: #b8174e;
   --lamsa-hero-b: #6d0f3a;
   --lamsa-decor: #c2185b;
-  --lamsa-decor-o: 0.05;
-  --lamsa-decor-quiet-o: 0.03;
+  --lamsa-decor-o: 0.17;
+  --lamsa-decor-quiet-o: 0.1;
 
   color-scheme: light;
 }
