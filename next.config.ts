@@ -56,7 +56,24 @@ const nextConfig: NextConfig = {
       : [],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // Not /media/*: those proxied pictures must not carry nosniff (a wrong type would block them).
+    return [{ source: "/((?!media/).*)", headers: securityHeaders }];
+  },
+  // Development: pictures from a loopback / LAN media host are served through this site
+  // (see localMediaUrl), so they also load on a phone and are same-origin.
+  async rewrites() {
+    if (
+      !mediaUrl ||
+      !/^(localhost|127\.|10\.|192\.168\.)/.test(mediaUrl.hostname)
+    ) {
+      return [];
+    }
+    return [
+      {
+        source: "/media/:path*",
+        destination: `${mediaBaseUrl?.replace(/\/$/, "")}/:path*`,
+      },
+    ];
   },
   turbopack: {
     rules: {

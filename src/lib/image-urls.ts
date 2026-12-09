@@ -40,6 +40,30 @@ export function pickImageUrl(urls: ImageUrls, width: number): string {
 /** `srcset` listing the three real files with their widths: "…_thumb.webp 300w, …". */
 export function srcSetFor(urls: ImageUrls): string {
   return (Object.keys(IMAGE_SIZES) as ImageSize[])
-    .map((size) => `${urls[size]} ${IMAGE_SIZES[size]}w`)
+    .map((size) => `${localMediaUrl(urls[size])} ${IMAGE_SIZES[size]}w`)
     .join(", ");
+}
+
+/**
+ * In development the media host is a loopback or LAN address (http://127.0.0.1:8000): a
+ * phone opening the site would look for it on the phone itself. Such URLs are served
+ * through this site instead (`/media/...`, proxied by a rewrite in next.config.ts), which
+ * also makes the pictures same-origin for the share button. A real media host (CDN) is
+ * left alone.
+ */
+const LOCAL_HOST =
+  /^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+)$/;
+
+export function localMediaUrl(
+  url: string,
+  mediaBaseUrl: string = publicEnv.NEXT_PUBLIC_MEDIA_BASE_URL,
+): string {
+  try {
+    if (!LOCAL_HOST.test(new URL(mediaBaseUrl).hostname)) return url;
+  } catch {
+    return url;
+  }
+  return url.startsWith(`${mediaBaseUrl}/`)
+    ? `/media/${url.slice(mediaBaseUrl.length + 1)}`
+    : url;
 }

@@ -1,5 +1,6 @@
 import { t } from "@/i18n";
 import { formatPrice } from "@/lib/format";
+import { localMediaUrl } from "@/lib/image-urls";
 
 import type { ProductDetail, Variant } from "./types";
 import { imagesFor, priceView } from "./variants";
@@ -130,7 +131,8 @@ export function shareImageUrl(
   ) => urls?.large ?? urls?.medium ?? urls?.thumb ?? null;
   for (const image of imagesFor(product, variant)) {
     const url = best(image.urls);
-    if (url) return url;
+    if (url) return localMediaUrl(url);
   }
-  return best(product.image);
+  const fallback = best(product.image);
+  return fallback ? localMediaUrl(fallback) : null;
 }

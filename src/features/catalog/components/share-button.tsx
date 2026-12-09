@@ -96,7 +96,7 @@ export function ShareButton({
   });
 
   useEffect(() => {
-    if (typeof navigator.share !== "function" || !imageUrl) return;
+    if (!imageUrl) return;
     let live = true;
     void pngFile(imageUrl).then((png) => {
       if (live) file.current = { url: imageUrl, file: png };
@@ -117,6 +117,20 @@ export function ShareButton({
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
   }, [menu]);
+
+  const saveImage = () => {
+    setMenu(false);
+    const ready = file.current.url === imageUrl ? file.current.file : null;
+    if (!ready) {
+      showToast({ text: t("share.failed") });
+      return;
+    }
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(ready);
+    link.download = ready.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  };
 
   const copy = async () => {
     setMenu(false);
@@ -184,6 +198,11 @@ export function ShareButton({
           >
             {t("share.telegram")}
           </a>
+          {imageUrl ? (
+            <button type="button" role="menuitem" onClick={saveImage}>
+              {t("share.image")}
+            </button>
+          ) : null}
           <button type="button" role="menuitem" onClick={() => void copy()}>
             {t("share.copy")}
           </button>

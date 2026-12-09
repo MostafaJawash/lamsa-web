@@ -1,6 +1,6 @@
 import { preload } from "react-dom";
 
-import { srcSetFor, type ImageUrls } from "@/lib/image-urls";
+import { localMediaUrl, srcSetFor, type ImageUrls } from "@/lib/image-urls";
 
 type BackendImageProps = {
   urls: ImageUrls;
@@ -28,7 +28,7 @@ export function BackendImage({
 }: BackendImageProps) {
   const srcSet = srcSetFor(urls);
   if (priority) {
-    preload(urls.medium, {
+    preload(localMediaUrl(urls.medium), {
       as: "image",
       imageSrcSet: srcSet,
       imageSizes: sizes,
@@ -39,7 +39,7 @@ export function BackendImage({
     // eslint-disable-next-line @next/next/no-img-element -- final sizes come from the backend; next/image would add a client component per image
     <img
       className="lm-fill"
-      src={urls.medium}
+      src={localMediaUrl(urls.medium)}
       srcSet={srcSet}
       sizes={sizes}
       alt={alt}
