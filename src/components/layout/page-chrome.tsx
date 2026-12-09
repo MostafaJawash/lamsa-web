@@ -1,8 +1,10 @@
 import type { Route } from "next";
+import { Suspense } from "react";
 
 import { isQuietPath, navState } from "@/config/site";
 import { t } from "@/i18n";
 
+import { BadgeLive } from "./badge-live";
 import { MobileHeaderBar } from "./mobile-header";
 import { PageStyle } from "./page-style";
 
@@ -49,7 +51,15 @@ export function PageChrome({
   const href = tab ? cssString(tab) : null;
   return (
     <>
-      <MobileHeaderBar title={heading} isRoot={state.isRoot} />
+      <MobileHeaderBar
+        title={heading}
+        isRoot={state.isRoot}
+        badge={
+          <Suspense fallback={null}>
+            <BadgeLive kind="notifications" />
+          </Suspense>
+        }
+      />
       {href ? (
         <PageStyle
           css={`

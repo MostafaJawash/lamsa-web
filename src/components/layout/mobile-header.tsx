@@ -1,28 +1,32 @@
 import Link from "next/link";
 
-import { SearchIcon } from "@/components/shared/icons";
+import { BellIcon } from "@/components/shared/icons";
 import { Wordmark } from "@/components/shared/wordmark";
 import { t } from "@/i18n";
 
 import { BackButton } from "./back-button";
-import { HeaderThemeToggle } from "./theme-toggle";
 
 /**
  * Prototype `mobile()` header (`.m-head`): the logo on home (`title` null), otherwise the
  * page title, with a back button on non-root pages. No hooks, so server pages and the
  * client error boundary can both render it. Rendered by `PageChrome`, once per page.
+ * The one icon on the end side is the notifications bell (search is the field on Home);
+ * its unread count comes in as `badge` (a server-rendered node, the error page has none).
  */
 export function MobileHeaderBar({
   title,
   isRoot,
+  badge = null,
 }: {
   title: string | null;
   isRoot: boolean;
+  badge?: React.ReactNode;
 }) {
-  const search = (
-    <Link href="/search" className="lm-icon-btn lm-stack">
-      <SearchIcon />
-      <span>{t("layout.search")}</span>
+  const bell = (
+    <Link href="/account/notifications" className="lm-icon-btn lm-stack">
+      <BellIcon />
+      <span>{t("layout.notifications")}</span>
+      {badge}
     </Link>
   );
   if (title === null) {
@@ -32,8 +36,7 @@ export function MobileHeaderBar({
           <Wordmark />
         </Link>
         <span className="sp" />
-        <HeaderThemeToggle />
-        {search}
+        {bell}
       </header>
     );
   }
@@ -46,7 +49,7 @@ export function MobileHeaderBar({
       >
         {title}
       </span>
-      {search}
+      {bell}
     </header>
   );
 }

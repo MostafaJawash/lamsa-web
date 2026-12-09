@@ -210,25 +210,4 @@ test.describe("footer: mobile", () => {
       );
     });
   }
-
-  test("the mobile header toggle works, shows the next theme's icon and survives a reload", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    const toggle = page.locator("header.lm-mhead").getByTestId("theme-toggle");
-    await expect(toggle).toBeVisible();
-    expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    await expect(toggle).toHaveAttribute("data-next", "dark"); // light: moon
-    await toggle.click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(toggle).toHaveAttribute("data-next", "light"); // dark: sun
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await page.locator("header.lm-mhead").getByTestId("theme-toggle").click();
-    await expect(page.locator("html")).not.toHaveAttribute(
-      "data-theme",
-      "dark",
-    );
-  });
 });
