@@ -1204,6 +1204,11 @@ body::before {
     /* Cards of a row stretch to the same height: the add button stays at the bottom. */
     display: flex;
     flex-direction: column;
+    /* A line around the card. */
+    padding: 8px 8px 10px;
+    border: 1px solid var(--lamsa-line);
+    border-radius: 20px;
+    background: var(--lamsa-surface);
   }
   .lm-card-link {
     flex: 1;
@@ -1242,14 +1247,14 @@ body::before {
   }
   .lm-badges {
     position: absolute;
-    top: 8px;
-    inset-inline-start: 8px;
+    top: 16px;
+    inset-inline-start: 16px;
     z-index: 1;
     display: flex;
     gap: 4px;
     flex-wrap: wrap;
     /* Never under the heart: card width − start gap (8) − heart (34) − its gap (8) − spacing (4). */
-    max-inline-size: calc(100% - 8px - 34px - 8px - 4px);
+    max-inline-size: calc(100% - 16px - 34px - 16px - 4px);
   }
   .lm-bd {
     font-style: normal;
@@ -1314,8 +1319,8 @@ body::before {
   }
   .lm-fav {
     position: absolute;
-    top: 8px;
-    inset-inline-end: 8px;
+    top: 16px;
+    inset-inline-end: 16px;
     z-index: 1;
     width: 34px;
     height: 34px;
