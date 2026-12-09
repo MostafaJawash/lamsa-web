@@ -84,8 +84,8 @@ export function UserIcon(props: IconProps) {
 export function HomeIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M3 11 12 4l9 7" />
-      <path d="M5.5 9.5V20h13V9.5" />
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9v10a1 1 0 0 0 1 1h4v-5.5h4V20h4a1 1 0 0 0 1-1V9" />
     </Svg>
   );
 }
