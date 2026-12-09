@@ -151,9 +151,11 @@ export function AddressBox({
 function FeeText({ quote }: { quote: DeliveryQuote }) {
   if (quote.fee_paid_to_carrier)
     return <span className="fee">{t("checkout.paidToCarrier")}</span>;
-  if (quote.is_free) return <span className="fee free">{t("cart.free")}</span>;
+  if (quote.is_free)
+    return <span className="fee free">{t("checkout.deliveryFree")}</span>;
   return (
     <span className="fee">
+      {t("checkout.deliveryFeeLabel")}{" "}
       <Amount value={quote.fee} currency={quote.currency} />
     </span>
   );
@@ -291,7 +293,7 @@ export function Summary({
               {quote.description || t("checkout.carrierPaid")}
             </span>
           ) : quote.is_free ? (
-            <b className="free">{t("cart.free")}</b>
+            <b className="free">{t("checkout.deliveryFree")}</b>
           ) : (
             <Amount value={quote.fee} currency={quote.currency} />
           )

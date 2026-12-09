@@ -169,7 +169,7 @@ export default async function OrderPage({
                 {t("checkout.carrierPaid")}
               </span>
             ) : (
-              <b className="free">{t("cart.free")}</b>
+              <b className="free">{t("checkout.deliveryFree")}</b>
             )}
           </div>
           <div className="lm-row" data-testid="address-row">
