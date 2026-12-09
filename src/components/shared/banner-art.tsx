@@ -31,73 +31,95 @@ function Defs({ id, glass }: { id: string; glass: [string, string, string] }) {
   );
 }
 
-const PANS = ["#f3c7b4", "#dc9382", "#ad5f62", "#eab8cc", "#9d72b3", "#f7dca6"];
-
-/** "تخفيضات الموسم": an eyeshadow palette, a lipstick and sparkles. */
+/** "تخفيضات الموسم": a face with lips and lashes, a lipstick and sparkles. */
 export function SaleBannerArt() {
   return (
     <svg viewBox="0 0 240 240" aria-hidden="true" focusable="false">
       <Defs id="bs" glass={["#ff7aa6", "#d8316b", "#b8174e"]} />
       <circle cx="120" cy="120" r="108" fill="url(#bs-glow)" opacity=".6" />
-      <ellipse cx="120" cy="218" rx="92" ry="9" fill="#000" opacity=".18" />
-      <g transform="rotate(-8 100 160)">
-        <rect x="26" y="112" width="148" height="100" rx="16" fill="#2b1830" />
+      <ellipse cx="108" cy="222" rx="80" ry="8" fill="#000" opacity=".18" />
+      <path
+        d="M40 140C28 60 66 18 112 18s80 42 70 122c-4 34-8 60-8 84H48c0-24-4-50-8-84z"
+        fill="#3a1d2c"
+      />
+      <path d="M92 168h40v38c0 8-8 14-20 14s-20-6-20-14z" fill="#e9b9a0" />
+      <path
+        d="M56 214c10-18 30-26 56-26s46 8 56 26z"
+        fill="#fff"
+        opacity=".92"
+      />
+      <ellipse cx="112" cy="116" rx="52" ry="62" fill="#f6cdb8" />
+      <path
+        d="M62 100C66 60 88 44 112 44s46 16 50 56c-14-10-30-22-50-24-20 2-36 14-50 24z"
+        fill="#3a1d2c"
+      />
+      <ellipse cx="78" cy="132" rx="11" ry="7" fill="#ff8fb0" opacity=".5" />
+      <ellipse cx="146" cy="132" rx="11" ry="7" fill="#ff8fb0" opacity=".5" />
+      <path
+        d="M78 108q12 8 24 0M122 108q12 8 24 0"
+        stroke="#3a1d2c"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M77 107l-5-5M85 111l-2-6M93 111l1-6M101 108l4-5M123 108l-4-5M131 111l-1-6M139 111l2-6M147 107l5-5"
+        stroke="#3a1d2c"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M72 92q12-8 26-4M126 88q14-4 26 4"
+        stroke="#5a2f3e"
+        strokeWidth="3"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M112 112q-4 14-1 20 4 3 8 0"
+        stroke="#d99c85"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path d="M94 150q9-9 18-3 9-6 18 3-8 14-18 14t-18-14z" fill="#c21d58" />
+      <path
+        d="M96 150q8-6 16-2 8-4 16 2"
+        stroke="#ff6f9d"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+        opacity=".7"
+      />
+      <g transform="rotate(10 204 172)">
         <rect
-          x="26"
-          y="112"
-          width="148"
-          height="24"
-          rx="12"
-          fill="#fff"
-          opacity=".1"
-        />
-        {PANS.map((hex, i) => {
-          const cx = 62 + (i % 3) * 38;
-          const cy = 154 + Math.floor(i / 3) * 40;
-          return (
-            <g key={hex}>
-              <circle cx={cx} cy={cy} r="16" fill={hex} />
-              <ellipse
-                cx={cx - 5}
-                cy={cy - 6}
-                rx="6"
-                ry="3.5"
-                fill="#fff"
-                opacity=".4"
-              />
-            </g>
-          );
-        })}
-      </g>
-      <g transform="rotate(10 192 170)">
-        <rect
-          x="177"
-          y="152"
-          width="30"
-          height="62"
+          x="190"
+          y="156"
+          width="28"
+          height="58"
           rx="6"
           fill="url(#bs-gold)"
         />
-        <rect x="179" y="136" width="26" height="20" rx="4" fill="#a97b35" />
-        <path d="M181 138V106Q181 92 198 86L205 101V138Z" fill="#c21d58" />
+        <rect x="192" y="140" width="24" height="19" rx="4" fill="#a97b35" />
+        <path d="M194 142V112Q194 98 210 92L217 106V142Z" fill="#c21d58" />
         <path
-          d="M181 138V106Q181 94 190 90V138Z"
+          d="M194 142V112Q194 100 202 96V142Z"
           fill="#ff6f9d"
           opacity=".55"
         />
         <rect
-          x="183"
-          y="160"
+          x="196"
+          y="164"
           width="4"
-          height="46"
+          height="42"
           rx="2"
           fill="#fff"
           opacity=".45"
         />
       </g>
-      <path d={sparkle(206, 54, 13)} fill="#fff" />
-      <path d={sparkle(42, 72, 9)} fill="#fff" opacity=".9" />
-      <path d={sparkle(150, 36, 7)} fill="#f8e7bd" />
+      <path d={sparkle(30, 64, 11)} fill="#fff" />
+      <path d={sparkle(214, 56, 10)} fill="#fff" opacity=".9" />
+      <path d={sparkle(176, 28, 7)} fill="#f8e7bd" />
     </svg>
   );
 }
