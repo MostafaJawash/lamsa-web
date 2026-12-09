@@ -1,6 +1,6 @@
 import type { Route } from "next";
 
-import { navState } from "@/config/site";
+import { isQuietPath, navState } from "@/config/site";
 import { t } from "@/i18n";
 
 import { MobileHeaderBar } from "./mobile-header";
@@ -58,6 +58,19 @@ export function PageChrome({
             }
             .lm-dnav a[href="${href}"]:not(.sale) {
               color: var(--lamsa-ink);
+            }
+          `}
+        />
+      ) : null}
+      {isQuietPath(path) ? (
+        <PageStyle
+          css={`
+            body::before {
+              opacity: var(--lamsa-decor-quiet-o);
+              -webkit-mask-image: url("/decor/pattern-quiet.svg");
+              mask-image: url("/decor/pattern-quiet.svg");
+              -webkit-mask-size: 672px 560px;
+              mask-size: 672px 560px;
             }
           `}
         />

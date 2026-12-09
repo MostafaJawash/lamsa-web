@@ -223,6 +223,28 @@ export function navState(pathname: string): NavState {
   };
 }
 
+/**
+ * Pages heavy on text and inputs get the calmer background pattern, like the app's
+ * `quietRouteNames` (page_backdrop.dart): sign-in, registration, account settings and
+ * addresses, checkout, an order.
+ */
+const QUIET_PATHS: ReadonlySet<string> = new Set([
+  "/login",
+  "/register",
+  "/complete-profile",
+  "/link-google",
+  "/account/change-password",
+  "/account/settings",
+  "/account/addresses",
+  "/account/orders/[id]",
+  "/checkout",
+  "/checkout/success/[id]",
+]);
+
+export function isQuietPath(path: string): boolean {
+  return QUIET_PATHS.has(path);
+}
+
 export const siteConfig = {
   name: t("site.name"),
   description: t("site.description"),

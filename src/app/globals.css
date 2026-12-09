@@ -25,6 +25,10 @@
   --lamsa-danger: #b42318;
   --lamsa-shadow:
     0 1px 2px rgb(45 27 46 / 0.06), 0 10px 28px rgb(45 27 46 / 0.09);
+  /* Site-wide decoration (the app's ScatterDecor: decor colour and opacity per theme). */
+  --lamsa-decor: #c2185b;
+  --lamsa-decor-o: 0.05;
+  --lamsa-decor-quiet-o: 0.03;
 
   color-scheme: light;
 }
@@ -44,6 +48,9 @@
   --lamsa-warn: #e3a84a;
   --lamsa-danger: #f2735f;
   --lamsa-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.4);
+  --lamsa-decor: #f48fb1;
+  --lamsa-decor-o: 0.06;
+  --lamsa-decor-quiet-o: 0.035;
 
   color-scheme: dark;
 }
@@ -160,6 +167,29 @@
   s {
     color: var(--lamsa-muted);
     font-size: 0.85em;
+  }
+}
+
+/*
+ * Decorative background on every page (the app's AppBackdrop/ScatterDecor): a fixed,
+ * non-interactive layer under the content. The pattern is a seamless SVG tile
+ * (scripts/build-decor.mjs) used as a mask, so the colour and opacity follow the theme.
+ * Text-heavy pages (login, checkout, ...) switch to the calmer tile through PageChrome.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--lamsa-decor);
+  opacity: var(--lamsa-decor-o);
+  -webkit-mask: url("/decor/pattern.svg") 0 0 / 528px 440px repeat;
+  mask: url("/decor/pattern.svg") 0 0 / 528px 440px repeat;
+}
+@media print {
+  body::before {
+    display: none;
   }
 }
 
@@ -1167,8 +1197,12 @@
     position: relative;
     scroll-snap-align: start;
     min-width: 0;
+    /* Cards of a row stretch to the same height: the add button stays at the bottom. */
+    display: flex;
+    flex-direction: column;
   }
   .lm-card-link {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 2px;
