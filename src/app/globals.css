@@ -53,8 +53,8 @@
   --lamsa-hero-a: #8c1740;
   --lamsa-hero-b: #3a0f27;
   --lamsa-decor: #f48fb1;
-  --lamsa-decor-o: 0.06;
-  --lamsa-decor-quiet-o: 0.035;
+  --lamsa-decor-o: 0.16;
+  --lamsa-decor-quiet-o: 0.09;
 
   color-scheme: dark;
 }
@@ -188,8 +188,8 @@ body::before {
   pointer-events: none;
   background-color: var(--lamsa-decor);
   opacity: var(--lamsa-decor-o);
-  -webkit-mask: url("/decor/pattern.svg") 0 0 / 528px 440px repeat;
-  mask: url("/decor/pattern.svg") 0 0 / 528px 440px repeat;
+  -webkit-mask: url("/decor/pattern.svg") 0 0 / 768px 640px repeat;
+  mask: url("/decor/pattern.svg") 0 0 / 768px 640px repeat;
 }
 @media print {
   body::before {

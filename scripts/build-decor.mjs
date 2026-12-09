@@ -7,8 +7,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const SHAPES = ["petal", "leaf", "heart", "lips", "eye", "face"];
-const COLS = 12; // multiple of 3 so the shape cycle repeats across the tile edge
-const ROWS = 10; // even, so the brick stagger repeats
 
 const PATHS = {
   petal: { fill: "M0 8C8 2 6-7 0-8C-6-7-8 2 0 8Z" },
@@ -39,57 +37,76 @@ function mulberry32(seed) {
 
 const f = (n) => Number(n.toFixed(2));
 
-function build(cell, seed = 7) {
+/**
+ * Shapes are thrown at random onto the tile (not on a grid, so no pattern shows), kept a
+ * minimum distance apart, measured around the tile's edges so it still repeats seamlessly.
+ * A shape never sits next to one of its own kind.
+ */
+function build({ w, h, count, gap, scale: base, seed = 7 }) {
   const rnd = mulberry32(seed);
-  const w = COLS * cell;
-  const h = ROWS * cell;
-  const reach = 16 * (cell / 44) * 1.1; // the largest shape's half size
+  const placed = [];
+  const wrapped = (a, b, size) => {
+    const d = Math.abs(a - b);
+    return Math.min(d, size - d);
+  };
+  const near = (x, y, r) =>
+    placed.filter(
+      (p) => Math.hypot(wrapped(p.x, x, w), wrapped(p.y, y, h)) < r,
+    );
+  for (let tries = 0; placed.length < count && tries < 60000; tries++) {
+    const x = rnd() * w;
+    const y = rnd() * h;
+    if (near(x, y, gap).length > 0) continue;
+    const taken = new Set(near(x, y, gap * 2.2).map((p) => p.shape));
+    const free = SHAPES.filter((name) => !taken.has(name));
+    const pool = free.length > 0 ? free : SHAPES;
+    const shape = pool[Math.floor(rnd() * pool.length)];
+    const upright = shape === "lips" || shape === "eye" || shape === "face";
+    const angle = upright ? (rnd() * 2 - 1) * 35 : rnd() * 360;
+    placed.push({
+      x,
+      y,
+      shape,
+      angle,
+      scale: base * (0.85 + rnd() * 0.35),
+    });
+  }
+  const reach = 16 * base * 1.3; // the largest shape's half size
   const out = [];
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const jx = (rnd() - 0.5) * 0.3;
-      const jy = (rnd() - 0.5) * 0.3;
-      const tilt = rnd() * 2 - 1;
-      const grow = rnd();
-      const shape = SHAPES[(r * 3 + c * 2 + seed) % SHAPES.length];
-      const stagger = r % 2 === 1 ? 0.5 : 0;
-      const x = (c + 0.5 + stagger + jx) * cell;
-      const y = (r + 0.5 + jy) * cell;
-      const upright = shape === "lips" || shape === "eye" || shape === "face";
-      const angle = ((upright ? tilt * 0.38 : tilt * Math.PI) * 180) / Math.PI;
-      const scale = (cell / 44) * (0.92 + grow * 0.18);
-      // Draw the copies that wrap around the tile edges, so it repeats seamlessly.
-      for (const dx of [-w, 0, w]) {
-        for (const dy of [-h, 0, h]) {
-          const px = x + dx;
-          const py = y + dy;
-          if (px < -reach || px > w + reach || py < -reach || py > h + reach)
-            continue;
-          const spec = PATHS[shape];
-          const parts = [];
-          if (spec.fill)
-            parts.push(`<path d="${spec.fill}" fill="#000" stroke="none"/>`);
-          if (spec.line) parts.push(`<path d="${spec.line}"/>`);
-          if (spec.circle) parts.push(`<circle r="${spec.circle}"/>`);
-          out.push(
-            `<g transform="translate(${f(px)} ${f(py)}) rotate(${f(angle)}) scale(${f(scale)})">${parts.join("")}</g>`,
-          );
-        }
+  for (const { x, y, shape, angle, scale } of placed) {
+    // Copies that wrap around the tile edges, so it repeats seamlessly.
+    for (const dx of [-w, 0, w]) {
+      for (const dy of [-h, 0, h]) {
+        const px = x + dx;
+        const py = y + dy;
+        if (px < -reach || px > w + reach || py < -reach || py > h + reach)
+          continue;
+        const spec = PATHS[shape];
+        const parts = [];
+        if (spec.fill)
+          parts.push(`<path d="${spec.fill}" fill="#000" stroke="none"/>`);
+        if (spec.line) parts.push(`<path d="${spec.line}"/>`);
+        if (spec.circle) parts.push(`<circle r="${spec.circle}"/>`);
+        out.push(
+          `<g transform="translate(${f(px)} ${f(py)}) rotate(${f(angle)}) scale(${f(scale)})">${parts.join("")}</g>`,
+        );
       }
     }
   }
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
-    `<g fill="none" stroke="#000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">${out.join("")}</g></svg>\n`;
-  return { svg, w, h };
+    `<g fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${out.join("")}</g></svg>
+`;
+  return { svg, w, h, n: placed.length };
 }
 
 mkdirSync("public/decor", { recursive: true });
-for (const [name, cell] of [
-  ["pattern", 44],
-  ["pattern-quiet", 56],
+// About one shape per 1900 px² (2.1 times that on the quiet pages' calmer tile).
+for (const [name, options] of [
+  ["pattern", { w: 768, h: 640, count: 254, gap: 30, scale: 1 }],
+  ["pattern-quiet", { w: 960, h: 800, count: 245, gap: 38, scale: 1.2 }],
 ]) {
-  const { svg, w, h } = build(cell);
+  const { svg, w, h, n } = build(options);
   writeFileSync(`public/decor/${name}.svg`, svg);
-  console.log(`${name}.svg ${w}x${h} (${svg.length} bytes)`);
+  console.log(`${name}.svg ${w}x${h}, ${n} shapes (${svg.length} bytes)`);
 }
