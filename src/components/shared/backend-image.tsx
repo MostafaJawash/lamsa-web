@@ -47,6 +47,8 @@ export function BackendImage({
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
       data-fallback=""
+      // The inline script adds data-failed before hydration when the image failed to load.
+      suppressHydrationWarning
     />
   );
 }
@@ -60,10 +62,12 @@ export function BackendImage({
  * Because it runs after parsing, it first marks images that already failed (complete,
  * no pixels, and a request was made; lazy images not requested yet have no currentSrc),
  * then listens in the capture phase (image `error` events don't bubble), which also
- * covers images added by client navigations.
+ * covers images added by client navigations. A `load` listener clears the mark again, so
+ * an image wrongly marked while still pending (lazy, no pixels yet) is shown once it loads.
  * TODO(csp): give this script the CSP nonce once the Content-Security-Policy exists.
  */
 export const IMAGE_FALLBACK_SCRIPT =
   'const m=(t)=>{if(t&&t.tagName==="IMG"&&t.hasAttribute("data-fallback"))t.setAttribute("data-failed","")};' +
   'for(const t of document.querySelectorAll("img[data-fallback]"))if(t.complete&&t.naturalWidth===0&&t.currentSrc)m(t);' +
-  'document.addEventListener("error",(e)=>m(e.target),true);';
+  'document.addEventListener("error",(e)=>m(e.target),true);' +
+  'document.addEventListener("load",(e)=>{const t=e.target;if(t&&t.tagName==="IMG")t.removeAttribute("data-failed")},true);';

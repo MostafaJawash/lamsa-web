@@ -39,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang={defaultLocale}
       dir={getDirection(defaultLocale)}
       className="h-full"
+      data-scroll-behavior="smooth"
       // The head script may set data-theme="dark" before React hydrates.
       suppressHydrationWarning
     >
