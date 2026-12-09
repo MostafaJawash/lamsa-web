@@ -69,8 +69,8 @@ export function PageChrome({
               opacity: var(--lamsa-decor-quiet-o);
               -webkit-mask-image: url("/decor/pattern-quiet.svg");
               mask-image: url("/decor/pattern-quiet.svg");
-              -webkit-mask-size: 960px 800px;
-              mask-size: 960px 800px;
+              -webkit-mask-size: 1040px 880px;
+              mask-size: 1040px 880px;
             }
           `}
         />

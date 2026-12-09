@@ -188,8 +188,8 @@ body::before {
   pointer-events: none;
   background-color: var(--lamsa-decor);
   opacity: var(--lamsa-decor-o);
-  -webkit-mask: url("/decor/pattern.svg") 0 0 / 768px 640px repeat;
-  mask: url("/decor/pattern.svg") 0 0 / 768px 640px repeat;
+  -webkit-mask: url("/decor/pattern.svg") 0 0 / 880px 760px repeat;
+  mask: url("/decor/pattern.svg") 0 0 / 880px 760px repeat;
 }
 @media print {
   body::before {
