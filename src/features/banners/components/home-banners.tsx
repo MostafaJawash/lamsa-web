@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { PaletteArt, PerfumeArt } from "@/components/shared/product-art";
+import { NewBannerArt, SaleBannerArt } from "@/components/shared/banner-art";
 import { BackendImage } from "@/components/shared/backend-image";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -9,10 +9,10 @@ import { linkTarget, ctaKey } from "../links";
 import { getBanners } from "../queries";
 import type { Banner } from "../types";
 
-/** b-art is 46% of the banner, at most 230px (44% on mobile). */
-const BANNER_ART_SIZES = "(max-width: 767px) 40vw, 230px";
+/** b-art is on the end side: 34% of it, at most 190px (32% on mobile). */
+const BANNER_ART_SIZES = "(max-width: 767px) 30vw, 190px";
 
-/** Alternating prototype backgrounds: .b-sale (#B8174E), .b-new (#2D1B2E). */
+/** Alternating backgrounds: .b-sale (rose) and .b-new (plum), each with a white glow from the top corner. */
 function tone(index: number): string {
   return index % 2 === 0 ? "b-sale" : "b-new";
 }
@@ -86,7 +86,7 @@ export function FallbackBanners() {
     <div className="lm-banners multi">
       <Link href="/sale" className="lm-banner b-sale">
         <BannerBody
-          art={<PaletteArt />}
+          art={<SaleBannerArt />}
           title={t("home.banners.saleTitle")}
           subtitle={t("home.banners.saleSubtitle")}
           cta={t("home.banners.ctaSale")}
@@ -94,7 +94,7 @@ export function FallbackBanners() {
       </Link>
       <Link href="/new" className="lm-banner b-new">
         <BannerBody
-          art={<PerfumeArt />}
+          art={<NewBannerArt />}
           title={t("home.banners.newTitle")}
           subtitle={t("home.banners.newSubtitle")}
           cta={t("home.banners.ctaNew")}

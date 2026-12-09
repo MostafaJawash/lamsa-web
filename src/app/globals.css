@@ -1105,23 +1105,40 @@ body::before {
     overflow: hidden;
     border: 0;
     border-radius: 22px;
-    padding: 26px;
-    min-height: 200px;
+    padding: 22px 26px;
+    min-height: 170px;
     text-align: start;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    justify-content: flex-end;
+    justify-content: center;
     align-items: flex-start;
     scroll-snap-align: start;
   }
+  /* The brand colour, with a soft white glow from the top corner (the picture's side). */
   .lm-banner.b-sale {
-    background: #b8174e;
+    background:
+      radial-gradient(
+        120% 140% at 0% 0%,
+        rgb(255 255 255 / 0.55),
+        transparent 55%
+      ),
+      #b8174e;
     color: #fff5f8;
   }
   .lm-banner.b-new {
-    background: #2d1b2e;
+    background:
+      radial-gradient(
+        120% 140% at 0% 0%,
+        rgb(255 255 255 / 0.4),
+        transparent 55%
+      ),
+      #2d1b2e;
     color: #f7f0f2;
+  }
+  .lm-banner .bt,
+  .lm-banner .bs {
+    max-width: 56%;
   }
   .lm-banner .bt {
     font-family: var(--lamsa-display);
@@ -1149,14 +1166,16 @@ body::before {
     position: relative;
     z-index: 1;
   }
+  /* The picture sits on the end side, centred vertically, clear of the text. */
   .lm-banner .b-art {
     position: absolute;
-    inset-inline-end: -10px;
-    bottom: -14px;
-    width: 46%;
-    max-width: 230px;
+    inset-inline-end: 4%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34%;
+    max-width: 190px;
     aspect-ratio: 1;
-    opacity: 0.95;
+    filter: drop-shadow(0 10px 14px rgb(45 27 46 / 0.22));
   }
   .lm-banner .b-art svg,
   .lm-banner .b-art img {
@@ -3060,11 +3079,22 @@ body::before {
       scroll-padding-inline: 14px;
     }
     .lm-banner {
-      min-height: 160px;
-      padding: 18px;
+      min-height: 128px;
+      padding: 14px 16px;
+    }
+    .lm-banner .bt {
+      font-size: 20px;
+    }
+    .lm-banner .bs {
+      font-size: 12px;
+    }
+    .lm-banner .bc {
+      margin-top: 8px;
+      padding: 5px 12px;
+      font-size: 12px;
     }
     .lm-banner .b-art {
-      width: 44%;
+      width: 32%;
     }
     .lm-grid {
       grid-template-columns: 1fr 1fr;
