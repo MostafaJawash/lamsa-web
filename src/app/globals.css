@@ -1183,7 +1183,7 @@ body::before {
     position: absolute;
     inset-inline-end: 4%;
     top: 50%;
-    transform: translateY(-50%);
+    transform: translateY(-60%);
     width: 34%;
     max-width: 190px;
     aspect-ratio: 1;

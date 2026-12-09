@@ -31,77 +31,48 @@ function Defs({ id, glass }: { id: string; glass: [string, string, string] }) {
   );
 }
 
-/** "تخفيضات الموسم": a lipstick, a mascara with its wand, and sparkles. */
+/** "تخفيضات الموسم": an open makeup compact, a lipstick and a discount badge. */
 export function SaleBannerArt() {
+  const pans = [
+    "#fbd5c4",
+    "#f0a79a",
+    "#d9738a",
+    "#f7c6dc",
+    "#c98bd0",
+    "#fbe3a8",
+  ];
   return (
     <svg viewBox="0 0 240 240" aria-hidden="true" focusable="false">
       <Defs id="bs" glass={["#ff7aa6", "#d8316b", "#b8174e"]} />
       <circle cx="120" cy="120" r="108" fill="url(#bs-glow)" opacity=".6" />
-      <ellipse cx="120" cy="222" rx="90" ry="8" fill="#000" opacity=".18" />
-      <g transform="rotate(-8 80 150)">
+      <ellipse cx="116" cy="222" rx="96" ry="8" fill="#000" opacity=".18" />
+      <g transform="rotate(-8 90 150)">
         <rect
-          x="52"
-          y="96"
-          width="56"
-          height="30"
-          rx="8"
+          x="20"
+          y="104"
+          width="150"
+          height="108"
+          rx="18"
           fill="url(#bs-gold)"
         />
-        <rect
-          x="56"
-          y="100"
-          width="6"
-          height="22"
-          rx="3"
-          fill="#fff"
-          opacity=".45"
-        />
-        <rect x="58" y="124" width="44" height="12" fill="#a97b35" />
-        <rect x="50" y="134" width="60" height="82" rx="14" fill="#1f1a24" />
-        <rect
-          x="58"
-          y="142"
-          width="6"
-          height="66"
-          rx="3"
-          fill="#fff"
-          opacity=".22"
-        />
-        <rect x="68" y="160" width="34" height="34" rx="6" fill="#c21d58" />
-        <rect
-          x="74"
-          y="170"
-          width="22"
-          height="3.5"
-          rx="1.75"
-          fill="#fff"
-          opacity=".85"
-        />
-        <rect
-          x="74"
-          y="179"
-          width="14"
-          height="3"
-          rx="1.5"
-          fill="#fff"
-          opacity=".6"
-        />
-      </g>
-      <g transform="rotate(14 150 150)">
-        <rect x="146" y="150" width="6" height="64" rx="3" fill="#2b2230" />
-        <rect x="140" y="82" width="18" height="74" rx="9" fill="#1f1a24" />
-        <g stroke="#1f1a24" strokeWidth="2.4" strokeLinecap="round">
-          <path d="M141 92l-8-3M141 100l-9-1M141 108l-9 1M141 116l-9 3M141 124l-8 4M157 92l8-3M157 100l9-1M157 108l9 1M157 116l9 3M157 124l8 4" />
-        </g>
-        <rect
-          x="143"
-          y="86"
-          width="3"
-          height="62"
-          rx="1.5"
-          fill="#fff"
-          opacity=".25"
-        />
+        <rect x="28" y="112" width="134" height="92" rx="12" fill="#fff4f0" />
+        {pans.map((hex, i) => {
+          const cx = 62 + (i % 3) * 40;
+          const cy = 140 + Math.floor(i / 3) * 40;
+          return (
+            <g key={hex}>
+              <circle cx={cx} cy={cy} r="16" fill={hex} />
+              <ellipse
+                cx={cx - 5}
+                cy={cy - 6}
+                rx="6"
+                ry="3.5"
+                fill="#fff"
+                opacity=".5"
+              />
+            </g>
+          );
+        })}
       </g>
       <g transform="rotate(10 204 172)">
         <rect
@@ -129,9 +100,8 @@ export function SaleBannerArt() {
           opacity=".45"
         />
       </g>
-      <path d={sparkle(34, 70, 11)} fill="#fff" />
-      <path d={sparkle(124, 46, 9)} fill="#fff" opacity=".9" />
-      <path d={sparkle(214, 56, 8)} fill="#f8e7bd" />
+      <path d={sparkle(34, 56, 11)} fill="#fff" />
+      <path d={sparkle(150, 30, 8)} fill="#f8e7bd" />
     </svg>
   );
 }
