@@ -9,7 +9,6 @@ import {
   BannersSkeleton,
   BrandsSkeleton,
   RailSkeleton,
-  TilesSkeleton,
 } from "@/components/shared/skeletons";
 import {
   FallbackBanners,
@@ -18,7 +17,6 @@ import {
 import {
   BestSellersSection,
   BrandsSection,
-  CategoryTilesSection,
   GiftBoxesSection,
   NewArrivalsSection,
   OnSaleSection,
@@ -40,7 +38,7 @@ export default function HomePage() {
 
       {/* Mobile: the search field is in the header (between the logo and the bell). "كل
           المنتجات" is a tab of the tabbar; the section chips live on the list pages; Home
-          reaches them through the category tiles, the "عرض الكل" links and the Categories
+          reaches them through the "عرض الكل" links and the Categories
           tab. */}
 
       <section aria-label={t("home.banners.label")}>
@@ -92,18 +90,6 @@ export default function HomePage() {
           }
         >
           <BestSellersSection currentPath={HOME_PATH} />
-        </Suspense>
-      </SectionBoundary>
-
-      <SectionBoundary fallback={failed}>
-        <Suspense
-          fallback={
-            <Section title={t("home.byCategory")}>
-              <TilesSkeleton />
-            </Section>
-          }
-        >
-          <CategoryTilesSection />
         </Suspense>
       </SectionBoundary>
 
