@@ -106,22 +106,41 @@ export function ShareButton({
     };
   }, [imageUrl]);
 
+  const [menu, setMenu] = useState(false);
+  const box = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!menu) return;
+    const close = (event: Event) => {
+      if (!box.current?.contains(event.target as Node)) setMenu(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [menu]);
+
+  const copy = async () => {
+    setMenu(false);
+    showToast({
+      text: (await copyText(text)) ? t("share.copied") : t("share.failed"),
+    });
+  };
+
   const share = async () => {
     if (busy) return;
+    // No Web Share API (a page without HTTPS, or a desktop browser): offer the apps' own
+    // links instead of silently copying.
+    if (typeof navigator.share !== "function") {
+      setMenu((open) => !open);
+      return;
+    }
     setBusy(true);
     try {
-      if (typeof navigator.share === "function") {
-        const ready = file.current.url === imageUrl ? file.current.file : null;
-        const withFile =
-          ready && navigator.canShare?.({ files: [ready], text })
-            ? [ready]
-            : null;
-        await navigator.share(withFile ? { text, files: withFile } : { text });
-        return;
-      }
-      // No Web Share API (desktop, or a page without HTTPS): copy the message.
-      if (!(await copyText(text))) throw new Error("copy failed");
-      showToast({ text: t("share.copied") });
+      const ready = file.current.url === imageUrl ? file.current.file : null;
+      const withFile =
+        ready && navigator.canShare?.({ files: [ready], text })
+          ? [ready]
+          : null;
+      await navigator.share(withFile ? { text, files: withFile } : { text });
     } catch (error) {
       // Closing the share sheet is not a failure.
       if (error instanceof DOMException && error.name === "AbortError") return;
@@ -131,16 +150,45 @@ export function ShareButton({
     }
   };
 
+  const encoded = encodeURIComponent(text);
   return (
-    <button
-      type="button"
-      className="lm-btn ghost lm-fav-lg"
-      aria-label={t("share.button")}
-      title={t("share.button")}
-      aria-busy={busy}
-      onClick={() => void share()}
-    >
-      <ShareIcon />
-    </button>
+    <span className="lm-share" ref={box}>
+      <button
+        type="button"
+        className="lm-btn ghost lm-fav-lg"
+        aria-label={t("share.button")}
+        title={t("share.button")}
+        aria-busy={busy}
+        aria-expanded={menu}
+        onClick={() => void share()}
+      >
+        <ShareIcon />
+      </button>
+      {menu ? (
+        <span className="lm-share-menu" role="menu">
+          <a
+            role="menuitem"
+            href={`https://wa.me/?text=${encoded}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMenu(false)}
+          >
+            {t("share.whatsapp")}
+          </a>
+          <a
+            role="menuitem"
+            href={`https://t.me/share/url?url=${encodeURIComponent(LINKS.siteUrl)}&text=${encoded}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMenu(false)}
+          >
+            {t("share.telegram")}
+          </a>
+          <button type="button" role="menuitem" onClick={() => void copy()}>
+            {t("share.copy")}
+          </button>
+        </span>
+      ) : null}
+    </span>
   );
 }

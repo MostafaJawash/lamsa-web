@@ -2034,6 +2034,55 @@ body::before {
     gap: 10px;
     flex: none;
   }
+  .lm-share {
+    position: relative;
+    display: inline-flex;
+  }
+  .lm-share-menu {
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: calc(100% + 8px);
+    z-index: 20;
+    min-width: 160px;
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    border: 1px solid var(--lamsa-line);
+    border-radius: 14px;
+    background: var(--lamsa-surface);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+  }
+  .lm-share-menu :is(a, button) {
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .lm-share-menu :is(a, button):hover {
+    background: var(--lamsa-surface-2);
+  }
+  @media (max-width: 767px) {
+    /* Quantity, a smaller cart button, favourite and share: one row. */
+    .lm-buy {
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+    .lm-buy .primary {
+      min-width: 0;
+      padding-inline: 10px;
+      font-size: 14px;
+    }
+    .lm-buy-icons {
+      gap: 8px;
+    }
+    .lm-buy .lm-fav-lg {
+      width: 42px;
+    }
+  }
   .lm-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
