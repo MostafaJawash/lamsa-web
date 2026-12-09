@@ -3735,3 +3735,28 @@ body::before {
     }
   }
 }
+
+/*
+ * Laptop screens (1024px-1536px wide CSS px, e.g. 1366x768 / 1280x800 at 125-150% OS
+ * scaling) showed the desktop site too large: its sizes are fixed px with no laptop
+ * breakpoint. Shrink the whole page to --lm-zoom there. Phones and tablets (< 1024px) and
+ * large monitors (> 1536px) are untouched. Overlays rendered above the page keep their
+ * natural size (zoom 1 / --lm-zoom cancels the body zoom).
+ */
+@media (min-width: 1024px) and (max-width: 1536px) {
+  :root {
+    --lm-zoom: 0.75;
+  }
+  body {
+    zoom: var(--lm-zoom);
+  }
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"],
+  [data-slot="sheet-overlay"],
+  [data-slot="sheet-content"],
+  [data-sonner-toaster],
+  .lm-toast,
+  .lm-map {
+    zoom: calc(1 / var(--lm-zoom));
+  }
+}
