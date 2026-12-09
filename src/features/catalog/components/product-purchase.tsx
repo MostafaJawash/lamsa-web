@@ -19,6 +19,7 @@ import { t } from "@/i18n";
 import { formatPrice } from "@/lib/format";
 
 import type { ProductDetail } from "../types";
+import { ShareButton } from "./share-button";
 import {
   findVariant,
   imagesFor,
@@ -384,6 +385,7 @@ export function ProductPurchase({
             pressed={product.is_favorite}
             className="lm-btn ghost lm-fav-lg"
           />
+          <ShareButton product={product} variant={variant} />
         </div>
         <form id={formId} action={addToCartForm} onSubmit={onAdd} hidden>
           <input type="hidden" name="product_id" value={product.id} />
