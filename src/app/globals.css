@@ -947,16 +947,51 @@ body::before {
   .lm-btn.block {
     width: 100%;
   }
-  .lm-btn.google {
-    background: var(--lamsa-surface);
-    border-color: var(--lamsa-line);
-    color: var(--lamsa-ink);
+  /*
+   * Google's sign-in button, as its branding guidelines draw it: 40px, 4px corners, 1px
+   * grey border, the "G", 14px medium type (light: white; dark: Google's dark button).
+   * `.lm-gis` holds the placeholder (shown from the first paint) and Google's own button
+   * on top of it once the script is ready; same size, so nothing moves.
+   */
+  .lm-gbtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #747775;
+    border-radius: 4px;
+    background: #fff;
+    color: #1f1f1f;
+    font-family:
+      Roboto, "Google Sans", system-ui, "Noto Sans Arabic", Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.25px;
+    cursor: pointer;
   }
-  /* The Google Identity Services button (Google's own styling): its height reserved. */
+  :root[data-theme="dark"] .lm-gbtn {
+    background: #131314;
+    border-color: #8e918f;
+    color: #e3e3e3;
+  }
   .lm-gis {
+    position: relative;
+    height: 40px;
+  }
+  .lm-gis .lm-gbtn {
+    cursor: default;
+  }
+  .lm-gis-real {
+    position: absolute;
+    inset: 0;
     display: flex;
     justify-content: center;
-    min-height: 44px;
+  }
+  .lm-gis[data-ready] .lm-gbtn {
+    visibility: hidden;
   }
   /* .or */
   .lm-or {

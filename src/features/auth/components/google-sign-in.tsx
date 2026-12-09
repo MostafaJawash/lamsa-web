@@ -1,10 +1,18 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
+import { preconnect, preload } from "react-dom";
 
 import { GoogleIcon } from "@/components/shared/icons";
 import { t } from "@/i18n";
+import { currentTheme, THEME_CHANGE_EVENT, type Theme } from "@/lib/theme";
 
 import { devGoogleSignIn, googleSignIn } from "../actions";
 import type { AuthResult, FormError } from "../errors";
@@ -65,11 +73,31 @@ function useGoogleResult() {
   return { pending, error, run };
 }
 
-/** The official Google button (Google's own styling: outline, "continue with", Arabic). */
+function subscribeTheme(onChange: () => void) {
+  window.addEventListener(THEME_CHANGE_EVENT, onChange);
+  return () => window.removeEventListener(THEME_CHANGE_EVENT, onChange);
+}
+
+/**
+ * The official Google button (renderButton: Google's own styling, "continue with", Arabic;
+ * the black one in the dark theme). Google's script takes a moment, so a button drawn the
+ * way Google's guidelines describe it (white, grey border, the "G", Google's type) is
+ * there from the first paint and Google's own button replaces it as soon as it is ready:
+ * nothing jumps, because both are 40px high.
+ */
 function GisButton({ clientId }: { clientId: string }) {
   const container = useRef<HTMLDivElement>(null);
   const { error, run } = useGoogleResult();
   const [ready, setReady] = useState(false);
+  const theme = useSyncExternalStore<Theme>(
+    subscribeTheme,
+    currentTheme,
+    () => "light",
+  );
+
+  // Start loading Google's script and its connection before React gets to the <Script>.
+  preconnect("https://accounts.google.com");
+  preload(GSI_SRC, { as: "script" });
 
   useEffect(() => {
     const element = container.current;
@@ -84,9 +112,10 @@ function GisButton({ clientId }: { clientId: string }) {
         if (credential) run(() => googleSignIn(credential, currentNext()));
       },
     });
+    element.replaceChildren();
     gsi.accounts.id.renderButton(element, {
       type: "standard",
-      theme: "outline",
+      theme: theme === "dark" ? "filled_black" : "outline",
       size: "large",
       text: "continue_with",
       shape: "rectangular",
@@ -96,7 +125,7 @@ function GisButton({ clientId }: { clientId: string }) {
     });
     // `run` is stable enough: it only starts a transition.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, clientId]);
+  }, [ready, clientId, theme]);
 
   return (
     <>
@@ -105,7 +134,13 @@ function GisButton({ clientId }: { clientId: string }) {
         strategy="afterInteractive"
         onReady={() => setReady(true)}
       />
-      <div ref={container} className="lm-gis" />
+      <div className="lm-gis" data-ready={ready || undefined}>
+        <span className="lm-gbtn" aria-hidden="true">
+          <GoogleIcon />
+          <span>{t("auth.google.continue")}</span>
+        </span>
+        <div ref={container} className="lm-gis-real" />
+      </div>
       <FormErrorView error={error} secondsLeft={0} />
     </>
   );
@@ -118,7 +153,7 @@ function DevGoogleButton() {
     <>
       <button
         type="button"
-        className="lm-btn google block"
+        className="lm-btn google lm-gbtn block"
         disabled={pending}
         aria-busy={pending || undefined}
         onClick={() => run(() => devGoogleSignIn(currentNext()))}
