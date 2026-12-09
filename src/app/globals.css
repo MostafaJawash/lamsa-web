@@ -354,16 +354,22 @@
     border-bottom: 1px solid var(--lamsa-line);
   }
   /* .d-bar */
+  /* Logo (start) | search (the middle of the bar) | icons (end). The outer columns share
+     the free space, so the search sits in the centre while the icons still fit. */
   .lm-dbar {
-    display: flex;
+    display: grid;
+    grid-template-columns:
+      minmax(max-content, 1fr) minmax(220px, 560px)
+      minmax(max-content, 1fr);
     align-items: center;
     gap: 20px;
     padding: 14px 28px;
   }
+  .lm-dbar > .lm-logo {
+    justify-self: start;
+  }
   /* .search */
   .lm-search {
-    flex: 1;
-    max-width: 560px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -389,7 +395,7 @@
   .lm-dicons {
     display: flex;
     gap: 4px;
-    margin-inline-start: auto;
+    justify-self: end;
   }
   /* .d-nav, .d-nav button(.on/.sale) */
   .lm-dnav {
@@ -405,6 +411,15 @@
     color: var(--lamsa-muted);
     border-bottom: 2px solid transparent;
     white-space: nowrap;
+  }
+  .lm-dnav a.lm-dnav-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lm-dnav a.lm-dnav-home .lm-ic {
+    width: 17px;
+    height: 17px;
   }
   .lm-dnav a:hover {
     color: var(--lamsa-ink);

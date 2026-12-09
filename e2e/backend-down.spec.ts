@@ -53,7 +53,7 @@ test("home still renders with fallbacks when the backend is unreachable", async 
   await expect(tiles.nth(1)).toHaveAttribute("href", "/c/demo-gifts");
   await expect(tiles.nth(1)).toContainText("علب الهدايا");
   await expect(page.getByRole("region", { name: "الماركات" })).toHaveCount(0);
-  await expect(page.locator(".lm-dnav a")).toHaveCount(8);
+  await expect(page.locator(".lm-dnav a")).toHaveCount(9);
 
   // Development notice, dismissible.
   const notice = page

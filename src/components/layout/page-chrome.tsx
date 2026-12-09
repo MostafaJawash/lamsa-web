@@ -40,7 +40,12 @@ export function PageChrome({
 }: PageChromeProps) {
   const state = navState(path);
   const heading = title ?? (state.titleKey === null ? null : t(state.titleKey));
-  const tab = activeTab === undefined ? state.desktopTab : activeTab;
+  const tab =
+    activeTab === undefined
+      ? path === "/"
+        ? ("/" as Route)
+        : state.desktopTab
+      : activeTab;
   const href = tab ? cssString(tab) : null;
   return (
     <>

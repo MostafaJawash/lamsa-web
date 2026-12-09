@@ -2,7 +2,12 @@ import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { CartIcon, HeartIcon, SearchIcon } from "@/components/shared/icons";
+import {
+  BellIcon,
+  CartIcon,
+  HeartIcon,
+  SearchIcon,
+} from "@/components/shared/icons";
 import { Wordmark } from "@/components/shared/wordmark";
 import { t } from "@/i18n";
 
@@ -12,7 +17,8 @@ import { DesktopNav } from "./desktop-nav";
 import { HeaderThemeToggle } from "./theme-toggle";
 
 /**
- * Prototype `desktop()` header: `.d-bar` (logo, search, icons) and `.d-nav`.
+ * Prototype `desktop()` header: `.d-bar` (logo, search in the middle, icons: notifications,
+ * favorites, cart, account, theme) and `.d-nav` (starting with "الرئيسية").
  * Session-dependent parts are small <Suspense> holes, so the rest of the header stays
  * in the static shell: the account entry (fallback: the guest entry, same size) and the
  * two count badges (fallback: none; absolutely positioned, so nothing moves).
@@ -39,6 +45,13 @@ export function DesktopHeader() {
           </button>
         </Form>
         <div className="lm-dicons">
+          <Link href="/account/notifications" className="lm-icon-btn lm-stack">
+            <BellIcon />
+            <span>{t("layout.notifications")}</span>
+            <Suspense fallback={null}>
+              <BadgeLive kind="notifications" />
+            </Suspense>
+          </Link>
           <Link href="/favorites" className="lm-icon-btn lm-stack">
             <HeartIcon />
             <span>{t("layout.favorites")}</span>
