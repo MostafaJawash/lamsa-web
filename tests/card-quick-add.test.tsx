@@ -55,7 +55,7 @@ describe("card quick add", () => {
     expect(container.querySelector('[name="variant_id"]')).toHaveValue("9");
   });
 
-  it("sends a product with options to its page", () => {
+  it("opens the option picker for a product with options", () => {
     const { container } = render(
       <ProductCard
         product={card({
@@ -67,17 +67,18 @@ describe("card quick add", () => {
       />,
     );
     expect(container.querySelector('form[data-lm-form="add"]')).toBeNull();
-    expect(screen.getByRole("link", { name: "اختر الخيارات" })).toHaveAttribute(
-      "href",
-      "/p/p-5",
-    );
+    // A link to the product page without JavaScript; the dialog takes it over.
+    const link = container.querySelector("a[data-quick-add]");
+    expect(link).toHaveAttribute("href", "/p/p-5");
+    expect(link).toHaveAttribute("data-slug", "p-5");
+    expect(link).toHaveTextContent("أضِف للسلة");
   });
 
-  it("offers nothing when sold out", () => {
+  it("shows a disabled button when sold out", () => {
     const { container } = render(
       <ProductCard product={card({ in_stock: false })} currentPath="/" />,
     );
     expect(container.querySelector('form[data-lm-form="add"]')).toBeNull();
-    expect(screen.queryByText("اختر الخيارات")).toBeNull();
+    expect(screen.getByRole("button", { name: "نفدت الكمية" })).toBeDisabled();
   });
 });

@@ -37,10 +37,11 @@ type ProductCardProps = {
 };
 
 /**
- * Add to cart straight from the card. A product that needs a choice (several variants)
- * links to its page ("اختر الخيارات"); every other one is a real form (works without
- * JavaScript, like the heart): with JavaScript the layout's controller adds it, shows the
- * toast and updates the badge. Sold out: nothing (the badge says so).
+ * "أضِف للسلة" on every card. A product that needs a choice (several variants) gets a
+ * link to its page that the layout's quick-add dialog turns into the option picker with
+ * JavaScript; every other one is a real form (works without JavaScript, like the heart):
+ * with JavaScript the layout's controller adds it, shows the toast and updates the badge.
+ * Sold out: the button is disabled.
  */
 function QuickAdd({
   product,
@@ -49,7 +50,13 @@ function QuickAdd({
   product: ProductCardData;
   currentPath: string;
 }) {
-  if (!product.in_stock) return null;
+  if (!product.in_stock) {
+    return (
+      <button type="button" className="lm-btn ghost sm lm-card-add" disabled>
+        {t("card.soldOut")}
+      </button>
+    );
+  }
   const variantId = product.default_variant_id ?? null;
   const needsChoice =
     product.has_options === true ||
@@ -58,9 +65,14 @@ function QuickAdd({
     return (
       <Link
         href={`/p/${encodeURIComponent(product.slug)}`}
-        className="lm-btn ghost sm lm-card-add"
+        className="lm-btn primary sm lm-card-add"
+        data-quick-add=""
+        data-slug={product.slug}
+        data-name={product.name}
+        aria-label={t("card.addToCartLabel", { name: product.name })}
       >
-        {t("card.chooseOptions")}
+        <CartIcon />
+        {t("card.addToCart")}
       </Link>
     );
   }

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { SilhouetteSymbol } from "@/components/shared/product-art";
+import { QuickAddDialog } from "@/features/catalog/components/quick-add-dialog";
 import { CommerceLive } from "@/features/cart/components/commerce-live";
 
 import { BackendNotice } from "./backend-notice";
@@ -47,6 +48,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <Suspense fallback={null}>
         <CommerceLive />
       </Suspense>
+      <QuickAddDialog />
     </>
   );
 }
