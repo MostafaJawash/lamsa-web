@@ -55,9 +55,8 @@ export function PageChrome({
           css={`
             .lm-dnav a[href="${href}"] {
               border-bottom-color: var(--lamsa-accent);
-            }
-            .lm-dnav a[href="${href}"]:not(.sale) {
-              color: var(--lamsa-ink);
+              color: var(--lamsa-accent);
+              font-weight: 700;
             }
           `}
         />

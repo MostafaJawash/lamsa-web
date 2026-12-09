@@ -446,28 +446,14 @@ body::before {
     border-bottom: 2px solid transparent;
     white-space: nowrap;
   }
-  /* "الرئيسية": the primary entry of the nav, a filled pill in the brand colour. */
   .lm-dnav a.lm-dnav-home {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    margin-block: 6px;
-    margin-inline-end: 8px;
-    padding: 4px 16px;
-    border-radius: 999px;
-    border-bottom: 0;
-    background: var(--lamsa-accent-soft);
-    color: var(--lamsa-accent) !important;
-    font-weight: 700;
-  }
-  .lm-dnav a.lm-dnav-home:hover {
-    background: var(--lamsa-accent);
-    color: var(--lamsa-accent-ink) !important;
+    gap: 6px;
   }
   .lm-dnav a.lm-dnav-home .lm-ic {
-    width: 21px;
-    height: 21px;
-    stroke-width: 2;
+    width: 18px;
+    height: 18px;
   }
   .lm-dnav a:hover {
     color: var(--lamsa-ink);
@@ -475,9 +461,6 @@ body::before {
   .lm-dnav a.on {
     color: var(--lamsa-ink);
     border-bottom-color: var(--lamsa-accent);
-  }
-  .lm-dnav a.sale {
-    color: var(--lamsa-accent);
   }
   /* .d-foot */
   .lm-dfoot {
