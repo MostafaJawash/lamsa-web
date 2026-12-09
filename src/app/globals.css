@@ -2029,6 +2029,11 @@ body::before {
     flex: 1;
     min-width: 150px;
   }
+  .lm-buy-icons {
+    display: flex;
+    gap: 10px;
+    flex: none;
+  }
   .lm-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;

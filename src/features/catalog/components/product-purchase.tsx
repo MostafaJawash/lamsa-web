@@ -378,14 +378,17 @@ export function ProductPurchase({
           >
             {out ? t("product.out") : t("product.addToCart")}
           </button>
-          <HeartForm
-            productId={product.id}
-            slug={product.slug}
-            next={here}
-            pressed={product.is_favorite}
-            className="lm-btn ghost lm-fav-lg"
-          />
-          <ShareButton product={product} variant={variant} />
+          {/* Favourite and share stay side by side, even when the row wraps. */}
+          <div className="lm-buy-icons">
+            <HeartForm
+              productId={product.id}
+              slug={product.slug}
+              next={here}
+              pressed={product.is_favorite}
+              className="lm-btn ghost lm-fav-lg"
+            />
+            <ShareButton product={product} variant={variant} />
+          </div>
         </div>
         <form id={formId} action={addToCartForm} onSubmit={onAdd} hidden>
           <input type="hidden" name="product_id" value={product.id} />

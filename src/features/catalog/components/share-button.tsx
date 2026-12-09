@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ShareIcon } from "@/components/shared/icons";
 import { showToast } from "@/features/cart/toast";
@@ -48,6 +48,31 @@ async function pngFile(url: string): Promise<File | null> {
   }
 }
 
+/** Copies text; works without HTTPS too (navigator.clipboard needs a secure page). */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // fall through to the legacy way
+  }
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.setAttribute("readonly", "");
+  area.style.cssText = "position:fixed;top:0;opacity:0";
+  document.body.appendChild(area);
+  area.select();
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    area.remove();
+  }
+}
+
 /**
  * Share button of the product page, same logic as the app: the message of
  * `productShareText` with the product's own picture, through the Web Share API where the
@@ -61,21 +86,41 @@ export function ShareButton({
   variant: Variant | null;
 }) {
   const [busy, setBusy] = useState(false);
+  const text = productShareText(product, variant, LINKS);
+  const imageUrl = shareImageUrl(product, variant);
+  // The picture is prepared ahead: the share sheet only opens from the tap itself (Safari
+  // and Chrome on phones refuse it after a slow fetch), so the tap must not wait for it.
+  const file = useRef<{ url: string | null; file: File | null }>({
+    url: null,
+    file: null,
+  });
+
+  useEffect(() => {
+    if (typeof navigator.share !== "function" || !imageUrl) return;
+    let live = true;
+    void pngFile(imageUrl).then((png) => {
+      if (live) file.current = { url: imageUrl, file: png };
+    });
+    return () => {
+      live = false;
+    };
+  }, [imageUrl]);
 
   const share = async () => {
     if (busy) return;
     setBusy(true);
     try {
-      const text = productShareText(product, variant, LINKS);
       if (typeof navigator.share === "function") {
-        const imageUrl = shareImageUrl(product, variant);
-        const file = imageUrl ? await pngFile(imageUrl) : null;
+        const ready = file.current.url === imageUrl ? file.current.file : null;
         const withFile =
-          file && navigator.canShare?.({ files: [file], text }) ? [file] : null;
+          ready && navigator.canShare?.({ files: [ready], text })
+            ? [ready]
+            : null;
         await navigator.share(withFile ? { text, files: withFile } : { text });
         return;
       }
-      await navigator.clipboard.writeText(text);
+      // No Web Share API (desktop, or a page without HTTPS): copy the message.
+      if (!(await copyText(text))) throw new Error("copy failed");
       showToast({ text: t("share.copied") });
     } catch (error) {
       // Closing the share sheet is not a failure.
