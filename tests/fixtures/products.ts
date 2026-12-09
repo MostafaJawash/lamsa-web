@@ -11,6 +11,8 @@ const base = {
   is_on_sale: false,
   in_stock: true,
   swatches: [],
+  has_options: false,
+  default_variant_id: null,
   is_favorite: false,
   attributes: [],
   variant_options: [],

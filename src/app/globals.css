@@ -1167,6 +1167,23 @@
   .lm-card-link:hover .lm-art {
     transform: translateY(-2px);
   }
+  /* Quick add under the card: full width, same height whether it is a form or a link. */
+  .lm-card-add-form {
+    display: contents;
+  }
+  .lm-card-add {
+    width: 100%;
+    margin-top: 8px;
+    gap: 6px;
+  }
+  .lm-card-add .lm-ic {
+    width: 16px;
+    height: 16px;
+  }
+  .lm-card-add[aria-busy="true"] {
+    opacity: 0.6;
+    pointer-events: none;
+  }
   .lm-card.out .lm-art {
     opacity: 0.5;
   }

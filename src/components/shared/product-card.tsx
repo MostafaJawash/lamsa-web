@@ -1,10 +1,12 @@
 import Link from "next/link";
 
 import type { ProductCard as ProductCardData } from "@/features/catalog/types";
+import { addToCartForm } from "@/features/cart/actions";
 import { HeartForm } from "@/features/favorites/components/heart-form";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 
+import { CartIcon } from "./icons";
 import { BackendImage } from "./backend-image";
 import { Price } from "./price";
 import { ProductSilhouette } from "./product-art";
@@ -33,6 +35,57 @@ type ProductCardProps = {
   /** Load the image early (cards above the fold, e.g. the LCP image on mobile). */
   preload?: boolean;
 };
+
+/**
+ * Add to cart straight from the card. A product that needs a choice (several variants)
+ * links to its page ("اختر الخيارات"); every other one is a real form (works without
+ * JavaScript, like the heart): with JavaScript the layout's controller adds it, shows the
+ * toast and updates the badge. Sold out: nothing (the badge says so).
+ */
+function QuickAdd({
+  product,
+  currentPath,
+}: {
+  product: ProductCardData;
+  currentPath: string;
+}) {
+  if (!product.in_stock) return null;
+  const variantId = product.default_variant_id ?? null;
+  const needsChoice =
+    product.has_options === true ||
+    (product.type === "variable" && variantId === null);
+  if (needsChoice) {
+    return (
+      <Link
+        href={`/p/${encodeURIComponent(product.slug)}`}
+        className="lm-btn ghost sm lm-card-add"
+      >
+        {t("card.chooseOptions")}
+      </Link>
+    );
+  }
+  return (
+    <form
+      action={addToCartForm}
+      data-lm-form="add"
+      className="lm-card-add-form"
+    >
+      <input type="hidden" name="product_id" value={product.id} />
+      <input type="hidden" name="variant_id" value={variantId ?? ""} />
+      <input type="hidden" name="quantity" value="1" />
+      <input type="hidden" name="slug" value={product.slug} />
+      <input type="hidden" name="next" value={currentPath} />
+      <button
+        type="submit"
+        className="lm-btn primary sm lm-card-add"
+        aria-label={t("card.addToCartLabel", { name: product.name })}
+      >
+        <CartIcon />
+        {t("card.addToCart")}
+      </button>
+    </form>
+  );
+}
 
 /**
  * Prototype `card()`. The whole card links to the product; the heart sits on top.
@@ -102,6 +155,7 @@ export function ProductCard({
         next={currentPath}
         pressed={favorite}
       />
+      <QuickAdd product={product} currentPath={currentPath} />
     </article>
   );
 }

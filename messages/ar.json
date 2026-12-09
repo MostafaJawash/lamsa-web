@@ -264,7 +264,10 @@
     "soldOut": "نفدت الكمية",
     "addFavorite": "أضِف إلى المفضلة",
     "colors": "الألوان المتوفرة",
-    "favorite": "المفضلة"
+    "favorite": "المفضلة",
+    "addToCart": "أضِف للسلة",
+    "addToCartLabel": "أضِف {name} إلى السلة",
+    "chooseOptions": "اختر الخيارات"
   },
   "list": {
     "subNew": "أحدث المنتجات التي وصلت.",

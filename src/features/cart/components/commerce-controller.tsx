@@ -11,6 +11,7 @@ import {
 } from "@/features/favorites/actions";
 import { t } from "@/i18n";
 
+import { addToCart } from "../actions";
 import { badgeStore } from "../badge-store";
 import { showPendingFlash } from "../flash-client";
 import { cartErrorText } from "../lines";
@@ -187,15 +188,53 @@ export function CommerceController({ flash }: { flash: string | null }) {
       }
     }
 
+    // "Add to cart" on a product card (always one unit).
+    async function onAdd(form: HTMLFormElement) {
+      const data = new FormData(form);
+      const key = `add:${String(data.get("product_id") ?? "")}`;
+      if (pending.current.has(key)) return;
+      pending.current.add(key);
+      const button = form.querySelector("button");
+      button?.setAttribute("aria-busy", "true");
+      data.set("js", "1");
+      try {
+        const result = await addToCart(data);
+        if (!result.ok) {
+          showToast({ text: cartErrorText(result.error) });
+          return;
+        }
+        badgeStore.set(result.counts);
+        showToast(
+          {
+            text: t("toast.cartAdded"),
+            action: { label: t("toast.cartAction"), href: "/cart" },
+          },
+          navigate,
+        );
+      } catch {
+        showToast({ text: t("errors.generic") });
+      } finally {
+        button?.removeAttribute("aria-busy");
+        pending.current.delete(key);
+      }
+    }
+
     const onSubmit = (event: SubmitEvent) => {
       const form = event.target;
       if (!(form instanceof HTMLFormElement)) return;
       const kind = form.dataset.lmForm;
-      if (kind !== "fav" && kind !== "unfav" && kind !== "move") return;
+      if (
+        kind !== "fav" &&
+        kind !== "unfav" &&
+        kind !== "move" &&
+        kind !== "add"
+      )
+        return;
       // Ours, not React's: stop before React's root listener runs the form action.
       event.preventDefault();
       event.stopPropagation();
-      if (kind === "move") void onMove(form);
+      if (kind === "add") void onAdd(form);
+      else if (kind === "move") void onMove(form);
       else void onFavorite(form, kind === "unfav" ? false : undefined);
     };
     window.addEventListener("submit", onSubmit, { capture: true });

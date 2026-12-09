@@ -4239,6 +4239,17 @@ export interface components {
             /** Swatches */
             swatches: components["schemas"]["Swatch"][];
             /**
+             * Has Options
+             * @description True when the buyer must choose a variant (a variable product with 2+ active variants)
+             * @default false
+             */
+            has_options: boolean;
+            /**
+             * Default Variant Id
+             * @description Variable products: the variant a quick add-to-cart buys (first in-stock active variant, else the first); null otherwise
+             */
+            default_variant_id?: number | null;
+            /**
              * Is Favorite
              * @description Always false for anonymous users
              * @default false
@@ -4323,6 +4334,17 @@ export interface components {
             in_stock: boolean;
             /** Swatches */
             swatches: components["schemas"]["Swatch"][];
+            /**
+             * Has Options
+             * @description True when the buyer must choose a variant (a variable product with 2+ active variants)
+             * @default false
+             */
+            has_options: boolean;
+            /**
+             * Default Variant Id
+             * @description Variable products: the variant a quick add-to-cart buys (first in-stock active variant, else the first); null otherwise
+             */
+            default_variant_id?: number | null;
             /**
              * Is Favorite
              * @description Always false for anonymous users
