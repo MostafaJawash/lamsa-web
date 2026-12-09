@@ -62,9 +62,20 @@ function CardSkeleton() {
   );
 }
 
-export function RailSkeleton({ count = 6 }: { count?: number }) {
+export function RailSkeleton({
+  count = 6,
+  fit = false,
+}: {
+  count?: number;
+  /** The home rails: a fixed number of cards in a grid, no sideways scrolling. */
+  fit?: boolean;
+}) {
   return (
-    <div className="lm-rail" aria-busy="true" aria-label={t("common.loading")}>
+    <div
+      className={fit ? "lm-rail lm-rail-fit" : "lm-rail"}
+      aria-busy="true"
+      aria-label={t("common.loading")}
+    >
       {Array.from({ length: count }, (_, i) => (
         <CardSkeleton key={i} />
       ))}

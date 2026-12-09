@@ -64,7 +64,7 @@ export default function HomePage() {
         <Suspense
           fallback={
             <Section title={t("nav.gifts")}>
-              <RailSkeleton />
+              <RailSkeleton fit />
             </Section>
           }
         >
@@ -82,7 +82,7 @@ export default function HomePage() {
         <Suspense
           fallback={
             <Section title={t("home.newArrivals")}>
-              <RailSkeleton />
+              <RailSkeleton fit />
             </Section>
           }
         >
@@ -95,7 +95,7 @@ export default function HomePage() {
         <Suspense
           fallback={
             <Section title={t("home.bestSellers")}>
-              <RailSkeleton />
+              <RailSkeleton fit />
             </Section>
           }
         >
@@ -125,7 +125,7 @@ export default function HomePage() {
         <Suspense
           fallback={
             <Section title={t("home.onSale")}>
-              <RailSkeleton />
+              <RailSkeleton fit />
             </Section>
           }
         >

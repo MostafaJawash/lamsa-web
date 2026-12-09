@@ -50,7 +50,7 @@ async function ProductRailSection({
       title={title}
       more={{ href: isNew ? "/new" : "/sale", label: t("home.seeAll") }}
     >
-      <div className="lm-rail">
+      <div className="lm-rail lm-rail-fit">
         {result.data.map((product) => (
           <ProductCard
             key={product.id}
@@ -84,7 +84,7 @@ export async function BestSellersSection({
   if (result.status !== "ok") return null;
   return (
     <Section title={t("home.bestSellers")}>
-      <div className="lm-rail">
+      <div className="lm-rail lm-rail-fit">
         {result.data.map((product) => (
           <ProductCard
             key={product.id}
@@ -113,7 +113,7 @@ export async function GiftBoxesSection({
       title={gifts?.label ?? t("nav.gifts")}
       more={{ href: GIFTS_HREF, label: t("home.seeAll") }}
     >
-      <div className="lm-rail">
+      <div className="lm-rail lm-rail-fit">
         {result.data.map((product, index) => (
           <ProductCard
             key={product.id}

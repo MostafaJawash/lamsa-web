@@ -800,9 +800,16 @@ body::before {
     font-weight: 600;
   }
   .lm-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     color: var(--lamsa-accent);
     font-weight: 600;
     font-size: 14px;
+  }
+  .lm-more .lm-ic {
+    width: 16px;
+    height: 16px;
   }
   /* .list-head, .list-head h2 */
   .lm-list-head {
@@ -3532,6 +3539,37 @@ body::before {
     }
     .lm-acc-order {
       flex-wrap: wrap;
+    }
+  }
+}
+
+/* Home rails: a fixed number of cards in a grid (the rest is behind "عرض الكل"), so there is
+   no sideways scrolling: 5 on wide screens, 4 on tablets, 2 by 2 on phones. */
+@layer components {
+  .lm-rail.lm-rail-fit {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow: visible;
+    padding-bottom: 0;
+    scroll-snap-type: none;
+  }
+  .lm-rail-fit > :nth-child(n + 6) {
+    display: none;
+  }
+  @media (max-width: 1023px) {
+    .lm-rail.lm-rail-fit {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .lm-rail-fit > :nth-child(n + 5) {
+      display: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .lm-rail.lm-rail-fit {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-inline: 0;
+      padding-inline: 0;
     }
   }
 }
