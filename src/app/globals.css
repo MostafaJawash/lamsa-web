@@ -948,7 +948,7 @@ body::before {
     width: 100%;
   }
   /*
-   * Google's sign-in button, as its branding guidelines draw it: 40px, 4px corners, 1px
+   * Google's sign-in button, as its branding guidelines draw it: 40px, pill-shaped (round ends), 1px
    * grey border, the "G", 14px medium type (light: white; dark: Google's dark button).
    * `.lm-gis` holds the placeholder (shown from the first paint) and Google's own button
    * on top of it once the script is ready; same size, so nothing moves.
@@ -962,7 +962,7 @@ body::before {
     height: 40px;
     padding: 0 12px;
     border: 1px solid #747775;
-    border-radius: 4px;
+    border-radius: 999px;
     background: #fff;
     color: #1f1f1f;
     font-family:

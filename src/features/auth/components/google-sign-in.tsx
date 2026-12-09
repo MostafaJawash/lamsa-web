@@ -56,7 +56,8 @@ declare global {
   }
 }
 
-const GSI_SRC = "https://accounts.google.com/gsi/client";
+/** `hl=ar`: Google draws its button in Arabic (together with `locale: "ar"` below). */
+const GSI_SRC = "https://accounts.google.com/gsi/client?hl=ar";
 /** GIS accepts 200–400 px; the .auth block is at most 380. */
 const MAX_WIDTH = 380;
 
@@ -118,7 +119,7 @@ function GisButton({ clientId }: { clientId: string }) {
       theme: theme === "dark" ? "filled_black" : "outline",
       size: "large",
       text: "continue_with",
-      shape: "rectangular",
+      shape: "pill",
       logo_alignment: "center",
       width: Math.max(200, Math.min(MAX_WIDTH, element.offsetWidth)),
       locale: "ar",
