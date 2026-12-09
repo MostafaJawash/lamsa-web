@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مقترح تصميم "حسابي" — لمسة</title>
+<style>
+  :root {
+    --bg: #f7f0f2; --surface: #fff; --surface-2: #f1e5ea; --ink: #2d1b2e; --muted: #7c6577;
+    --line: #e6d6dd; --accent: #b8174e; --accent-ink: #fff; --accent-soft: #f7dce6;
+    --gold: #b8935a; --ok: #2f7d5b; --warn: #b7791f; --danger: #b42318;
+    --shadow: 0 1px 2px rgb(45 27 46 / .06), 0 10px 28px rgb(45 27 46 / .09);
+    --hero-a: #b8174e; --hero-b: #6d0f3a;
+  }
+  [data-theme="dark"] {
+    --bg: #161015; --surface: #211820; --surface-2: #2c2029; --ink: #f4eaf0; --muted: #b49faf;
+    --line: #3b2c38; --accent: #ee5c8a; --accent-ink: #1a0f16; --accent-soft: #3d1e2d;
+    --gold: #d9b98c; --ok: #5cc08f; --warn: #e3a84a; --danger: #f2735f;
+    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px rgb(0 0 0 / .4);
+    --hero-a: #8c1740; --hero-b: #3a0f27;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, "Segoe UI", "Noto Sans Arabic", Arial, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* ---- mockup chrome (not part of the design) ---- */
+  .note { background: #2d1b2e; color: #fff; padding: 10px 20px; font-size: 14px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .note button { background: #fff; color: #2d1b2e; border: 0; border-radius: 8px; padding: 4px 12px; cursor: pointer; font: inherit; }
+  .fake-head { background: var(--surface); border-bottom: 1px solid var(--line); padding: 14px 28px; display: flex; gap: 20px; align-items: center; color: var(--accent); font-weight: 700; font-size: 26px; }
+  .fake-head span { color: var(--muted); font-size: 13px; font-weight: 400; }
+
+  /* ---- layout ---- */
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 26px 32px 60px; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .side { position: sticky; top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 12px; box-shadow: var(--shadow); }
+  .side a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; color: var(--muted); font-weight: 500; }
+  .side a:hover { background: var(--surface-2); color: var(--ink); }
+  .side a.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .side a .n { margin-inline-start: auto; background: var(--accent); color: var(--accent-ink); border-radius: 9px; font-size: 11px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 5px; }
+  .side hr { border: 0; border-top: 1px solid var(--line); margin: 8px 6px; }
+  .side a.out { color: var(--danger); }
+  main { display: grid; gap: 20px; min-width: 0; }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; border-radius: 24px; padding: 26px; color: #fff; background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); box-shadow: var(--shadow); display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .hero::after { content: ""; position: absolute; inset-inline-start: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgb(255 255 255 / .18), transparent 70%); }
+  .avatar { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; font-weight: 700; background: #fff; color: var(--hero-a); box-shadow: 0 0 0 4px rgb(255 255 255 / .35); flex: none; }
+  .hero h1 { margin: 0; font-size: 24px; line-height: 1.3; }
+  .hero .meta { opacity: .85; font-size: 14px; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; background: rgb(255 255 255 / .18); border-radius: 999px; padding: 2px 11px; font-size: 13px; }
+  .chip svg { width: 14px; height: 14px; }
+  .hero .go { margin-inline-start: auto; display: flex; gap: 10px; z-index: 1; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 12px; font-weight: 600; border: 1px solid transparent; cursor: pointer; font: inherit; font-weight: 600; }
+  .btn.light { background: #fff; color: var(--hero-a); }
+  .btn.glass { background: rgb(255 255 255 / .16); color: #fff; border-color: rgb(255 255 255 / .35); }
+  .btn.ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 6px; box-shadow: var(--shadow); transition: transform .15s; }
+  .stat:hover { transform: translateY(-2px); }
+  .stat .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+  .stat b { font-size: 26px; line-height: 1.1; }
+  .stat small { color: var(--muted); font-size: 13px; }
+
+  /* cards */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 20px; box-shadow: var(--shadow); }
+  .card h2 { margin: 0; font-size: 18px; }
+  .card-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .card-h a { color: var(--accent); font-size: 14px; font-weight: 600; }
+  .order { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; }
+  .thumbs { display: flex; }
+  .thumbs i { width: 54px; height: 54px; border-radius: 14px; border: 3px solid var(--surface); margin-inline-start: -14px; display: block; }
+  .thumbs i:first-child { margin-inline-start: 0; }
+  .order .t { font-weight: 700; }
+  .order .s { color: var(--muted); font-size: 13.5px; }
+  .badge { display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 1px 12px; font-size: 13px; font-weight: 600; }
+  .track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 18px; position: relative; }
+  .track div { text-align: center; font-size: 12.5px; color: var(--muted); position: relative; padding-top: 22px; }
+  .track div::before { content: ""; position: absolute; top: 5px; inset-inline: 0; height: 4px; background: var(--line); }
+  .track div::after { content: ""; position: absolute; top: 0; inset-inline-start: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 3px solid var(--line); }
+  .track div.done { color: var(--ink); }
+  .track div.done::before { background: var(--accent); }
+  .track div.done::after { background: var(--accent); border-color: var(--accent); }
+  .track div.now::after { box-shadow: 0 0 0 5px var(--accent-soft); }
+  .track div:first-child::before { inset-inline-start: 50%; }
+  .track div:last-child::before { inset-inline-end: 50%; }
+
+  /* shortcuts */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tile { display: flex; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; transition: .15s; }
+  .tile:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .tile .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+  .tile b { display: block; line-height: 1.3; }
+  .tile small { color: var(--muted); font-size: 13px; }
+  .tile .chev { margin-inline-start: auto; color: var(--muted); width: 18px; }
+
+  /* prefs row */
+  .rows { display: grid; }
+  .row { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .row .ic { width: 38px; height: 38px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; color: var(--muted); }
+  .row small { color: var(--muted); display: block; font-size: 13px; }
+  .row .end { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .switch { width: 44px; height: 26px; border-radius: 13px; background: var(--accent); position: relative; }
+  .switch::after { content: ""; position: absolute; top: 3px; inset-inline-end: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .app { display: flex; gap: 16px; align-items: center; background: linear-gradient(135deg, var(--accent-soft), var(--surface)); }
+  .danger-zone { display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+  .danger-zone .btn { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+
+  /* mobile: no side nav, stacked cards, sticky tabbar like the app */
+  .tabbar { display: none; }
+  @media (max-width: 860px) {
+    .fake-head span { display: none; }
+    .wrap { grid-template-columns: 1fr; padding: 14px 14px 90px; gap: 14px; }
+    .side { display: none; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .cols { grid-template-columns: 1fr; }
+    .hero { padding: 20px; }
+    .hero .go { margin-inline-start: 0; width: 100%; }
+    .hero .go .btn { flex: 1; justify-content: center; }
+    .order { grid-template-columns: 1fr auto; }
+    .order .thumbs { grid-column: 1 / -1; }
+    .tabbar { display: flex; position: fixed; inset-inline: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 8px 0 12px; }
+    .tabbar a { flex: 1; display: grid; justify-items: center; font-size: 11.5px; color: var(--muted); }
+    .tabbar a.on { color: var(--accent); }
+  }
+</style>
+</head>
+<body>
+<div class="note">
+  <b>مقترح تصميم صفحة "حسابي"</b>
+  <span>HTML ثابت للموافقة فقط — لا علاقة له بكود الموقع. غيّر عرض النافذة لرؤية نسخة الجوال.</span>
+  <button onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">نهاري / ليلي</button>
+</div>
+<div class="fake-head">لمسة <span>(الهيدر الحالي بدون تغيير)</span></div>
+
+<div class="wrap">
+  <!-- Desktop side nav: grouped, with icons, sticky -->
+  <nav class="side" aria-label="قائمة الحساب">
+    <a class="on" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>نظرة عامة</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>طلباتي <i class="n">1</i></a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>عناويني</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>الإشعارات <i class="n">3</i></a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.4-7 10-7 10z"/></svg>المفضلة</a>
+    <hr />
+    <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>الإعدادات</a>
+    <a class="out" href="#"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>تسجيل الخروج</a>
+  </nav>
+
+  <main>
+    <!-- 1. Hero: identity at a glance -->
+    <section class="hero">
+      <div class="avatar" aria-hidden="true">ل</div>
+      <div>
+        <h1>أهلًا، ليلى 👋</h1>
+        <div class="meta">
+          <span class="chip"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>رقم موثّق</span>
+          <span dir="ltr">+963 944 000 111</span>
+          <span>· سجّلت الدخول عبر رقم الهاتف</span>
+        </div>
+      </div>
+      <div class="go">
+        <a class="btn light" href="#">تسوّق الآن</a>
+        <a class="btn glass" href="#">تعديل الملف</a>
+      </div>
+    </section>
+
+    <!-- 2. Stat tiles (each is a link) -->
+    <section class="stats" aria-label="ملخّص">
+      <a class="stat" href="#"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span><b>1</b><small>طلب قيد التنفيذ</small></a>
+      <a class="stat" href="#"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.4-7 10-7 10z"/></svg></span><b>12</b><small>في المفضلة</small></a>
+      <a class="stat" href="#"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>2</b><small>عنوان محفوظ</small></a>
+      <a class="stat" href="#"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><b>3</b><small>إشعار غير مقروء</small></a>
+    </section>
+
+    <!-- 3. Latest order with tracking -->
+    <section class="card">
+      <div class="card-h"><h2>آخر طلب</h2><a href="#">كل الطلبات ←</a></div>
+      <div class="order">
+        <div class="thumbs"><i style="background:#e9b9c4"></i><i style="background:#d7c2e3"></i><i style="background:#f0d9a8"></i></div>
+        <div><div class="t">طلب #1042 <span class="badge">قيد التجهيز</span></div><div class="s">3 منتجات · 214,500 ل.س · 5 كانون الأول</div></div>
+        <a class="btn ghost" href="#">تتبّع الطلب</a>
+      </div>
+      <div class="track" aria-label="مراحل الطلب">
+        <div class="done">تم الطلب</div><div class="done now">قيد التجهيز</div><div>في الطريق</div><div>تم التسليم</div>
+      </div>
+    </section>
+
+    <!-- 4. Shortcuts -->
+    <section class="grid" aria-label="اختصارات">
+      <a class="tile" href="#"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span><span><b>طلباتي</b><small>السجل والفواتير</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <a class="tile" href="#"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><span><b>عناويني</b><small>دمشق، حلب</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <a class="tile" href="#"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><span><b>الإشعارات</b><small>3 جديدة</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
+    </section>
+
+    <div class="cols">
+      <!-- 5. Security & settings -->
+      <section class="card">
+        <div class="card-h"><h2>الأمان والإعدادات</h2><a href="#">كل الإعدادات ←</a></div>
+        <div class="rows">
+          <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/></svg></span><div>رقم الهاتف<small dir="ltr">+963 944 000 111</small></div><div class="end ok">موثّق ✓</div></div>
+          <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div>كلمة المرور<small>آخر تغيير قبل 3 أشهر</small></div><div class="end">تغيير ←</div></div>
+          <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/></svg></span><div>إشعارات الطلبات</div><div class="end"><span class="switch"></span></div></div>
+          <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg></span><div>المظهر</div><div class="end">تلقائي ←</div></div>
+        </div>
+      </section>
+
+      <!-- 6. App promo + sessions -->
+      <div style="display:grid;gap:20px">
+        <section class="card app">
+          <div style="flex:1"><h2>حمّل تطبيق لمسة</h2><small style="color:var(--muted)">تسوّق أسرع واستلم إشعارات طلباتك.</small></div>
+          <span class="badge">قريبًا</span>
+        </section>
+        <section class="card">
+          <div class="card-h"><h2>الجلسات</h2></div>
+          <div class="danger-zone">
+            <small style="color:var(--muted)">أنت مسجّل الدخول على هذا الجهاز.</small>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="#">تسجيل الخروج</a><a class="btn ghost" href="#">من كل الأجهزة</a></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="التنقل السفلي">
+  <a href="#">الرئيسية</a><a href="#">الأقسام</a><a href="#">المفضلة</a><a href="#">السلة</a><a class="on" href="#">حسابي</a>
+</nav>
+</body>
+</html>

@@ -174,7 +174,7 @@ test.describe("register and login", () => {
     const refresh = await cookieValue(page, RT);
     await page.goto("/account");
     await page
-      .locator(".lm-profile button", { hasText: /^تسجيل الخروج$/ })
+      .locator(".lm-acc-card button", { hasText: /^تسجيل الخروج$/ })
       .click();
     await page.waitForURL("/");
     await expect(page.locator(".lm-acct span:visible")).toHaveText(
@@ -203,7 +203,7 @@ test.describe("register and login", () => {
 
     await page.goto("/account");
     await page
-      .locator(".lm-profile button", { hasText: "من كل الأجهزة" })
+      .locator(".lm-acc-card button", { hasText: "من كل الأجهزة" })
       .click();
     await page.waitForURL("/");
 
@@ -230,7 +230,9 @@ test.describe("session refresh", () => {
 
     const response = await page.goto("/account");
     expect(response?.status()).toBe(200);
-    await expect(page.locator(".lm-profile h2")).toHaveText(user.name);
+    await expect(page.locator(".lm-acc-who h1")).toContainText(
+      user.name.split(" ")[0] ?? user.name,
+    );
     expect(await cookieValue(page, AT)).toBeTruthy();
     expect(await cookieValue(page, RT)).not.toBe(before);
 
@@ -405,7 +407,9 @@ test.describe("must_change_password gate", () => {
     await page.waitForURL("/categories");
 
     await page.goto("/account");
-    await expect(page.locator(".lm-profile h2")).toHaveText(user.name);
+    await expect(page.locator(".lm-acc-who h1")).toContainText(
+      user.name.split(" ")[0] ?? user.name,
+    );
     expect(await cookieValue(page, "__Host-lamsa_pwc")).toBeUndefined();
   });
 });
@@ -462,7 +466,9 @@ test.describe("must_change_password gate without JavaScript", () => {
     // (A plain post keeps the #password of the failed attempt's URL; harmless.)
     await nojs.waitForURL(/\/brands(#password)?$/);
     await nojs.goto("/account");
-    await expect(nojs.locator(".lm-profile h2")).toHaveText(user.name);
+    await expect(nojs.locator(".lm-acc-who h1")).toContainText(
+      user.name.split(" ")[0] ?? user.name,
+    );
     await plain.close();
   });
 });

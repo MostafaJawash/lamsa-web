@@ -60,11 +60,11 @@ test("Google dev: a new user completes the profile, then comes back", async ({
   expect(await cookieValue(page, "lamsa_su")).toBeUndefined();
 
   await page.goto("/account");
-  await expect(page.locator(".lm-profile .meta").last()).toHaveText(
+  await expect(page.locator(".lm-acc-meta span").last()).toHaveText(
     "سجّلت الدخول عبر Google",
   );
   await page
-    .locator(".lm-profile button", { hasText: /^تسجيل الخروج$/ })
+    .locator(".lm-acc-card button", { hasText: /^تسجيل الخروج$/ })
     .click();
   await page.waitForURL("/");
 
@@ -121,11 +121,11 @@ test("Google dev: an email that matches a phone account asks for its password, t
   await expect(page.locator(".lm-acct span:visible")).toHaveText("e2e-link");
   expect(await cookieValue(page, "lamsa_gl")).toBeUndefined();
   await page.goto("/account");
-  await expect(page.locator(".lm-profile .meta").last()).not.toHaveText(
+  await expect(page.locator(".lm-acc-meta span").last()).not.toHaveText(
     "سجّلت الدخول عبر Google",
   ); // auth_provider stays "phone"
   await page
-    .locator(".lm-profile button", { hasText: /^تسجيل الخروج$/ })
+    .locator(".lm-acc-card button", { hasText: /^تسجيل الخروج$/ })
     .click();
   await page.waitForURL("/");
 
@@ -251,7 +251,7 @@ test("Google dev: a wrong code is refused, the number can be edited, then the ac
   await enterCode(page, second.e164);
   await page.waitForURL("/", { timeout: 60_000 });
   await page.goto("/account");
-  await expect(page.locator(".lm-profile .meta").last()).toHaveText(
+  await expect(page.locator(".lm-acc-meta span").last()).toHaveText(
     "سجّلت الدخول عبر Google",
   );
 });
