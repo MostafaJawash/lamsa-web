@@ -742,21 +742,24 @@ body::before {
   .lm-theme-toggle[aria-pressed="true"] .lm-tt-thumb {
     inset-inline-start: 50%;
   }
-  /* .m-search */
-  .lm-msearch {
+  /* The search field in the mobile header of Home (between the logo and the bell). */
+  .lm-mhead .lm-msearch {
+    flex: 1;
+    min-width: 0;
     display: flex;
-    gap: 8px;
     align-items: center;
-    width: 100%;
-    height: 44px;
+    gap: 8px;
+    height: 38px;
+    padding: 0 12px;
     border-radius: 12px;
     background: var(--lamsa-surface-2);
-    border: 0;
-    padding: 0 12px;
     color: var(--lamsa-muted);
-    margin-bottom: 12px;
-    cursor: pointer;
-    text-align: start;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .lm-mhead .lm-msearch span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* .pg (.d-app .pg; .m-app .pg below) */

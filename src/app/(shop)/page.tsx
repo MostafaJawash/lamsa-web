@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { PageChrome } from "@/components/layout/page-chrome";
 import { EmptyState } from "@/components/shared/empty-state";
-import { BagIcon, SearchIcon } from "@/components/shared/icons";
+import { BagIcon } from "@/components/shared/icons";
 import { Section } from "@/components/shared/section";
 import { SectionBoundary } from "@/components/shared/section-boundary";
 import {
@@ -39,15 +38,10 @@ export default function HomePage() {
     <PageChrome path="/">
       <h1 className="sr-only">{t("home.title")}</h1>
 
-      {/* Mobile only: the fake search field. "كل المنتجات" is a tab of the tabbar; the section
-          chips live on the list pages; Home reaches them through the category tiles, the
-          "عرض الكل" links and the Categories tab. */}
-      <div className="md:hidden">
-        <Link href="/search" className="lm-msearch">
-          <SearchIcon />
-          <span>{t("layout.searchPlaceholder")}</span>
-        </Link>
-      </div>
+      {/* Mobile: the search field is in the header (between the logo and the bell). "كل
+          المنتجات" is a tab of the tabbar; the section chips live on the list pages; Home
+          reaches them through the category tiles, the "عرض الكل" links and the Categories
+          tab. */}
 
       <section aria-label={t("home.banners.label")}>
         <SectionBoundary fallback={<FallbackBanners />}>

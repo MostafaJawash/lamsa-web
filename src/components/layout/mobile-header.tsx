@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { BellIcon } from "@/components/shared/icons";
+import { BellIcon, SearchIcon } from "@/components/shared/icons";
 import { Wordmark } from "@/components/shared/wordmark";
 import { t } from "@/i18n";
 
@@ -10,7 +10,7 @@ import { BackButton } from "./back-button";
  * Prototype `mobile()` header (`.m-head`): the logo on home (`title` null), otherwise the
  * page title, with a back button on non-root pages. No hooks, so server pages and the
  * client error boundary can both render it. Rendered by `PageChrome`, once per page.
- * The one icon on the end side is the notifications bell (search is the field on Home);
+ * The one icon on the end side is the notifications bell (Home also has the search field between the logo and the bell);
  * its unread count comes in as `badge` (a server-rendered node, the error page has none).
  */
 export function MobileHeaderBar({
@@ -23,9 +23,12 @@ export function MobileHeaderBar({
   badge?: React.ReactNode;
 }) {
   const bell = (
-    <Link href="/account/notifications" className="lm-icon-btn lm-stack">
+    <Link
+      href="/account/notifications"
+      className="lm-icon-btn"
+      aria-label={t("layout.notifications")}
+    >
       <BellIcon />
-      <span>{t("layout.notifications")}</span>
       {badge}
     </Link>
   );
@@ -35,7 +38,10 @@ export function MobileHeaderBar({
         <Link href="/" className="lm-logo" aria-label={t("pages.home")}>
           <Wordmark />
         </Link>
-        <span className="sp" />
+        <Link href="/search" className="lm-msearch">
+          <SearchIcon />
+          <span>{t("layout.searchPlaceholder")}</span>
+        </Link>
         {bell}
       </header>
     );
