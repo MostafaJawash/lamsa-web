@@ -3658,6 +3658,13 @@ body::before {
       width: 14px;
       height: 14px;
     }
+    /* New / best sellers / on sale: a little narrower and shorter. */
+    .lm-rail.lm-rail-fit:not(.lm-rail-gifts) {
+      padding-inline: 8px;
+    }
+    .lm-rail-fit:not(.lm-rail-gifts) .lm-card-link .lm-art {
+      aspect-ratio: 1 / 0.9;
+    }
     /* Gift boxes: three small cards in one row. */
     .lm-rail.lm-rail-gifts {
       grid-template-columns: repeat(3, minmax(0, 1fr));
