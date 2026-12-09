@@ -31,66 +31,78 @@ function Defs({ id, glass }: { id: string; glass: [string, string, string] }) {
   );
 }
 
-/** "تخفيضات الموسم": a face with lips and lashes, a lipstick and sparkles. */
+/** "تخفيضات الموسم": a lipstick, a mascara with its wand, and sparkles. */
 export function SaleBannerArt() {
   return (
     <svg viewBox="0 0 240 240" aria-hidden="true" focusable="false">
       <Defs id="bs" glass={["#ff7aa6", "#d8316b", "#b8174e"]} />
       <circle cx="120" cy="120" r="108" fill="url(#bs-glow)" opacity=".6" />
-      <ellipse cx="108" cy="222" rx="80" ry="8" fill="#000" opacity=".18" />
-      <path
-        d="M40 140C28 60 66 18 112 18s80 42 70 122c-4 34-8 60-8 84H48c0-24-4-50-8-84z"
-        fill="#3a1d2c"
-      />
-      <path d="M92 168h40v38c0 8-8 14-20 14s-20-6-20-14z" fill="#e9b9a0" />
-      <path
-        d="M56 214c10-18 30-26 56-26s46 8 56 26z"
-        fill="#fff"
-        opacity=".92"
-      />
-      <ellipse cx="112" cy="116" rx="52" ry="62" fill="#f6cdb8" />
-      <path
-        d="M62 100C66 60 88 44 112 44s46 16 50 56c-14-10-30-22-50-24-20 2-36 14-50 24z"
-        fill="#3a1d2c"
-      />
-      <ellipse cx="78" cy="132" rx="11" ry="7" fill="#ff8fb0" opacity=".5" />
-      <ellipse cx="146" cy="132" rx="11" ry="7" fill="#ff8fb0" opacity=".5" />
-      <path
-        d="M78 108q12 8 24 0M122 108q12 8 24 0"
-        stroke="#3a1d2c"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d="M77 107l-5-5M85 111l-2-6M93 111l1-6M101 108l4-5M123 108l-4-5M131 111l-1-6M139 111l2-6M147 107l5-5"
-        stroke="#3a1d2c"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M72 92q12-8 26-4M126 88q14-4 26 4"
-        stroke="#5a2f3e"
-        strokeWidth="3"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d="M112 112q-4 14-1 20 4 3 8 0"
-        stroke="#d99c85"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path d="M94 150q9-9 18-3 9-6 18 3-8 14-18 14t-18-14z" fill="#c21d58" />
-      <path
-        d="M96 150q8-6 16-2 8-4 16 2"
-        stroke="#ff6f9d"
-        strokeWidth="2"
-        strokeLinecap="round"
-        fill="none"
-        opacity=".7"
-      />
+      <ellipse cx="120" cy="222" rx="90" ry="8" fill="#000" opacity=".18" />
+      <g transform="rotate(-8 80 150)">
+        <rect
+          x="52"
+          y="96"
+          width="56"
+          height="30"
+          rx="8"
+          fill="url(#bs-gold)"
+        />
+        <rect
+          x="56"
+          y="100"
+          width="6"
+          height="22"
+          rx="3"
+          fill="#fff"
+          opacity=".45"
+        />
+        <rect x="58" y="124" width="44" height="12" fill="#a97b35" />
+        <rect x="50" y="134" width="60" height="82" rx="14" fill="#1f1a24" />
+        <rect
+          x="58"
+          y="142"
+          width="6"
+          height="66"
+          rx="3"
+          fill="#fff"
+          opacity=".22"
+        />
+        <rect x="68" y="160" width="34" height="34" rx="6" fill="#c21d58" />
+        <rect
+          x="74"
+          y="170"
+          width="22"
+          height="3.5"
+          rx="1.75"
+          fill="#fff"
+          opacity=".85"
+        />
+        <rect
+          x="74"
+          y="179"
+          width="14"
+          height="3"
+          rx="1.5"
+          fill="#fff"
+          opacity=".6"
+        />
+      </g>
+      <g transform="rotate(14 150 150)">
+        <rect x="146" y="150" width="6" height="64" rx="3" fill="#2b2230" />
+        <rect x="140" y="82" width="18" height="74" rx="9" fill="#1f1a24" />
+        <g stroke="#1f1a24" strokeWidth="2.4" strokeLinecap="round">
+          <path d="M141 92l-8-3M141 100l-9-1M141 108l-9 1M141 116l-9 3M141 124l-8 4M157 92l8-3M157 100l9-1M157 108l9 1M157 116l9 3M157 124l8 4" />
+        </g>
+        <rect
+          x="143"
+          y="86"
+          width="3"
+          height="62"
+          rx="1.5"
+          fill="#fff"
+          opacity=".25"
+        />
+      </g>
       <g transform="rotate(10 204 172)">
         <rect
           x="190"
@@ -117,9 +129,9 @@ export function SaleBannerArt() {
           opacity=".45"
         />
       </g>
-      <path d={sparkle(30, 64, 11)} fill="#fff" />
-      <path d={sparkle(214, 56, 10)} fill="#fff" opacity=".9" />
-      <path d={sparkle(176, 28, 7)} fill="#f8e7bd" />
+      <path d={sparkle(34, 70, 11)} fill="#fff" />
+      <path d={sparkle(124, 46, 9)} fill="#fff" opacity=".9" />
+      <path d={sparkle(214, 56, 8)} fill="#f8e7bd" />
     </svg>
   );
 }

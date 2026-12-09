@@ -3091,8 +3091,8 @@ body::before {
       scroll-padding-inline: 14px;
     }
     .lm-banner {
-      min-height: 128px;
-      padding: 14px 16px;
+      min-height: 150px;
+      padding: 16px 18px;
     }
     .lm-banner .bt {
       font-size: 20px;
@@ -3106,7 +3106,7 @@ body::before {
       font-size: 12px;
     }
     .lm-banner .b-art {
-      width: 32%;
+      width: 36%;
     }
     .lm-grid {
       grid-template-columns: 1fr 1fr;

@@ -9,8 +9,8 @@ import { linkTarget, ctaKey } from "../links";
 import { getBanners } from "../queries";
 import type { Banner } from "../types";
 
-/** b-art is on the end side: 34% of it, at most 190px (32% on mobile). */
-const BANNER_ART_SIZES = "(max-width: 767px) 30vw, 190px";
+/** b-art is on the end side: 34% of it, at most 190px (36% on mobile). */
+const BANNER_ART_SIZES = "(max-width: 767px) 34vw, 190px";
 
 /** Alternating backgrounds: .b-sale (rose) and .b-new (plum), each with a white glow from the top corner. */
 function tone(index: number): string {
