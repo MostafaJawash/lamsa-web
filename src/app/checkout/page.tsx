@@ -134,6 +134,17 @@ export default async function CheckoutPage({
             hasAddress={address !== null}
             quotes={quotes}
             selected={quote}
+            recipient={{
+              name: (orderFailure?.recipientName ?? one(params.rn)).slice(
+                0,
+                100,
+              ),
+              phone: (
+                orderFailure?.recipientPhone ||
+                one(params.rp) ||
+                user.phone
+              ).slice(0, 32),
+            }}
           />
           <PaymentBox />
           <section className="lm-box" aria-labelledby="co-notes-title">

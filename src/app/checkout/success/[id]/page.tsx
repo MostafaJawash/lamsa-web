@@ -71,6 +71,26 @@ export default async function CheckoutSuccessPage({
                 {t("checkout.carrierPaid")}
               </p>
             ) : null}
+            {order.recipient ? (
+              <>
+                {order.delivery.carrier_name ? (
+                  <div className="lm-row" data-testid="carrier-row">
+                    <span>{t("checkout.carrier")}</span>
+                    <span>{order.delivery.carrier_name}</span>
+                  </div>
+                ) : null}
+                <div className="lm-row" data-testid="recipient-row">
+                  <span>{t("checkout.recipient")}</span>
+                  <span>
+                    {order.recipient.name}
+                    <br />
+                    <bdi dir="ltr" className="lm-num">
+                      {order.recipient.phone}
+                    </bdi>
+                  </span>
+                </div>
+              </>
+            ) : null}
             <div className="lm-row total" data-testid="totals">
               <span>{t("cart.total")}</span>
               <Amounts

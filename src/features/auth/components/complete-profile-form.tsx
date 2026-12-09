@@ -81,6 +81,7 @@ export function CompleteProfileForm({ name }: { name: string }) {
         registration={form.register("name")}
       />
       <PhoneField
+        label={t("auth.fields.whatsapp")}
         error={errors.phone?.message}
         countryCode={form.register("countryCode")}
         phone={form.register("phone")}

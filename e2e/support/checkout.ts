@@ -44,7 +44,13 @@ export type ApiOrder = {
   customer_notes: string | null;
   gift_message: string | null;
   payment_method: string;
-  delivery: { code: string; name: string; fee_paid_to_carrier: boolean };
+  delivery: {
+    code: string;
+    name: string;
+    fee_paid_to_carrier: boolean;
+    carrier_name?: string | null;
+  };
+  recipient?: { name: string; phone: string } | null;
   shipping_address: Record<string, unknown> | null;
   items: { name: string; quantity: number; currency: string }[];
   totals: {
@@ -147,6 +153,7 @@ export type Quote = {
   description: string | null;
   fee: string;
   fee_paid_to_carrier: boolean;
+  carrier_name?: string | null;
   totals: { currency: string; amount: string }[];
 };
 export type CartForQuote = {
@@ -187,6 +194,13 @@ export function placeOrderViaApi(
       delivery_method_code: method,
       address_id: addressId,
       expected_totals: totals,
+      // Province shipping needs who receives the order (the backend refuses it without).
+      ...(method === "province_shipping"
+        ? {
+            recipient_name: "محمد أحمد خالد",
+            recipient_phone: "0944000111",
+          }
+        : {}),
     },
     headers: { "Idempotency-Key": key },
   }).then((order) => {

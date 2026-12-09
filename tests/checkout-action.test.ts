@@ -169,6 +169,8 @@ describe("placeOrder", () => {
       message: "الخادم مشغول حاليًا",
       notes: "اتصل قبل الوصول",
       gift: "",
+      recipientName: "",
+      recipientPhone: "",
     });
   });
 
@@ -270,6 +272,8 @@ describe("placeOrder", () => {
       message: "رمز المنتج مستخدم.",
       notes: "اتصل قبل الوصول",
       gift: "",
+      recipientName: "",
+      recipientPhone: "",
     });
     expect(readFailure("not-an-id")).toBeNull();
     expect(readFailure("abcdefghijklmnopqrstuvwx")).toBeNull();
@@ -283,5 +287,66 @@ describe("placeOrder", () => {
       /^\/checkout\?address=4&method=province_shipping&notes=/,
     );
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("placeOrder: carrier-shipped recipient", () => {
+  const province = {
+    method: "province_shipping",
+    needs_recipient: "1",
+    recipient_name: "  محمد   أحمد خالد ",
+    recipient_phone: " 0944 000 111 ",
+  };
+
+  it("sends the cleaned recipient name and the phone for a province order", async () => {
+    replies = [{ status: 201, body: { id: 9 } }];
+    const result = await run(form(province));
+    expect(result.redirect).toBe("/checkout/success/9");
+    expect(calls[0]!.body).toMatchObject({
+      delivery_method_code: "province_shipping",
+      recipient_name: "محمد أحمد خالد",
+      recipient_phone: "0944 000 111",
+    });
+  });
+
+  it("refuses a one-word name or a missing phone before calling the backend, keeping what was typed", async () => {
+    const oneWord = await run(form({ ...province, recipient_name: "محمد" }));
+    expect(oneWord.state).toMatchObject({
+      message: "أدخل اسم المستلم الكامل (كلمتان على الأقل).",
+      recipientName: "محمد",
+    });
+    const noPhone = await run(form({ ...province, recipient_phone: " " }));
+    expect(noPhone.state).toMatchObject({
+      message: "أدخل رقم هاتف المستلم.",
+      recipientName: "محمد أحمد خالد",
+    });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("never sends a recipient for an order whose form has no recipient fields", async () => {
+    replies = [{ status: 201, body: { id: 5 } }];
+    await run(
+      form({ recipient_name: "محمد أحمد خالد", recipient_phone: "0944000111" }),
+    );
+    expect(calls[0]!.body).not.toHaveProperty("recipient_name");
+    expect(calls[0]!.body).not.toHaveProperty("recipient_phone");
+  });
+
+  it("a changed recipient is another key (never mistaken for the earlier attempt)", async () => {
+    replies = [
+      { status: 201, body: { id: 1 } },
+      { status: 201, body: { id: 2 } },
+    ];
+    await run(form(province));
+    await run(form({ ...province, recipient_phone: "0944 000 222" }));
+    expect(calls[0]!.key).not.toBe(calls[1]!.key);
+  });
+
+  it("the no-JavaScript refresh keeps the typed recipient in the URL", async () => {
+    const result = await run(
+      form({ ...province, intent: "refresh", method: "province_shipping" }),
+    );
+    expect(result.redirect).toContain("rn=");
+    expect(result.redirect).toContain("rp=");
   });
 });

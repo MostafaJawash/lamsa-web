@@ -82,6 +82,8 @@ export function CheckoutForm({
           method,
           notes: String(data.get("customer_notes") ?? ""),
           gift: String(data.get("gift_message") ?? ""),
+          recipientName: String(data.get("recipient_name") ?? ""),
+          recipientPhone: String(data.get("recipient_phone") ?? ""),
         }) as Route,
         { scroll: false },
       );

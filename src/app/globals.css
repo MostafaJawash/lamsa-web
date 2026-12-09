@@ -868,6 +868,12 @@ body::before {
     font-size: 14px;
     color: var(--lamsa-muted);
   }
+  /* Carrier-shipped checkout: recipient name and notification phone under the methods */
+  .lm-recipient {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--lamsa-line);
+  }
   /* .fld errors (not in the prototype): the .err text and a danger border */
   .lm-fld .lm-err {
     margin: 0;

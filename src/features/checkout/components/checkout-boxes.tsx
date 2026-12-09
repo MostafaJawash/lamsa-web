@@ -161,15 +161,83 @@ function FeeText({ quote }: { quote: DeliveryQuote }) {
   );
 }
 
+/**
+ * Carrier-shipped methods (province shipping): the carrier the order goes with, and who
+ * receives it. The phone starts as the account's number; the name starts empty on purpose
+ * (the receiver is often someone else). `needs_recipient` tells the action to require them.
+ */
+function RecipientFields({
+  quote,
+  name,
+  phone,
+}: {
+  quote: DeliveryQuote;
+  name: string;
+  phone: string;
+}) {
+  return (
+    <div className="lm-recipient" data-testid="recipient-box">
+      {quote.carrier_name ? (
+        <p className="lm-hint" data-testid="carrier-via">
+          {t("checkout.carrierVia", { carrier: quote.carrier_name })}
+        </p>
+      ) : null}
+      <input
+        type="hidden"
+        form={CHECKOUT_FORM_ID}
+        name="needs_recipient"
+        value="1"
+      />
+      <div className="lm-fld">
+        <label htmlFor="co-recipient-name">{t("checkout.recipientName")}</label>
+        <input
+          id="co-recipient-name"
+          form={CHECKOUT_FORM_ID}
+          name="recipient_name"
+          className="lm-inp"
+          type="text"
+          autoComplete="off"
+          maxLength={100}
+          placeholder={t("checkout.recipientNamePlaceholder")}
+          defaultValue={name}
+          required
+        />
+      </div>
+      <div className="lm-fld">
+        <label htmlFor="co-recipient-phone">
+          {t("checkout.recipientPhone")}
+        </label>
+        <input
+          id="co-recipient-phone"
+          form={CHECKOUT_FORM_ID}
+          name="recipient_phone"
+          className="lm-inp"
+          type="tel"
+          inputMode="tel"
+          dir="ltr"
+          autoComplete="off"
+          maxLength={32}
+          defaultValue={phone}
+          required
+        />
+        <span className="lm-hint">{t("checkout.recipientPhoneHint")}</span>
+      </div>
+    </div>
+  );
+}
+
 /** Box 2: the methods the backend says are valid for the selected address. */
 export function DeliveryBox({
   hasAddress,
   quotes,
   selected,
+  recipient,
 }: {
   hasAddress: boolean;
   quotes: readonly DeliveryQuote[];
   selected: DeliveryQuote | null;
+  /** What the recipient fields start with (see RecipientFields). */
+  recipient: { name: string; phone: string };
 }) {
   return (
     <section className="lm-box" aria-labelledby="co-delivery-title">
@@ -204,6 +272,13 @@ export function DeliveryBox({
               <FeeText quote={quote} />
             </label>
           ))}
+          {selected?.fee_paid_to_carrier ? (
+            <RecipientFields
+              quote={selected}
+              name={recipient.name}
+              phone={recipient.phone}
+            />
+          ) : null}
           <RefreshButton />
         </div>
       )}

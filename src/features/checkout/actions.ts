@@ -27,14 +27,17 @@ import { idempotencyKey, isAttemptId, type AttemptSnapshot } from "./attempt";
 import { checkoutHref, type CheckoutNotice } from "./links";
 import { parseTotals } from "./totals";
 
-/** Shown by the form after a failed submit; the typed notes survive it. */
+/** Shown by the form after a failed submit; what the customer typed survives it. */
 export type CheckoutState = {
   message: string;
   notes: string;
   gift: string;
+  recipientName: string;
+  recipientPhone: string;
 } | null;
 
 const NOTE_MAX = 500;
+const RECIPIENT_NAME_MAX = 100;
 const METHOD = /^[a-z0-9_]{1,30}$/;
 const RETRY_WAIT_MS = 1_000;
 const RETRY_WAIT_MAX_MS = 5_000;
@@ -48,6 +51,11 @@ function positiveInt(value: FormDataEntryValue | null): number | null {
 function text(form: FormData, name: string): string {
   const value = form.get(name);
   return typeof value === "string" ? value : "";
+}
+
+/** Trimmed, inner whitespace collapsed (the backend does the same). */
+function cleanName(value: string): string {
+  return value.split(/\s+/).filter(Boolean).join(" ");
 }
 
 function wait(ms: number): Promise<void> {
@@ -65,6 +73,7 @@ function isTransient(error: unknown): boolean {
 }
 
 type Placed = { id: number };
+type Typed = Omit<NonNullable<CheckoutState>, "message">;
 
 /**
  * POST /orders; a transient failure is retried once with the SAME key (the backend
@@ -78,6 +87,8 @@ async function postOrder(
     customer_notes: string | null;
     gift_message: string | null;
     expected_totals: Record<string, string>;
+    recipient_name?: string;
+    recipient_phone?: string;
   },
 ): Promise<Placed> {
   const send = () =>
@@ -113,7 +124,7 @@ async function postOrder(
 async function handleFailure(
   error: unknown,
   selection: { addressId: number; method: string },
-  notes: { notes: string; gift: string },
+  notes: Typed,
 ): Promise<NonNullable<CheckoutState>> {
   if (isUnauthenticated(error)) redirectToLogin("/checkout");
   const back = (notice: CheckoutNotice, drop?: "address" | "method") =>
@@ -123,6 +134,8 @@ async function handleFailure(
         method: drop ? null : selection.method,
         notes: notes.notes,
         gift: notes.gift,
+        recipientName: notes.recipientName,
+        recipientPhone: notes.recipientPhone,
         notice,
       }) as Route,
     );
@@ -167,6 +180,8 @@ function refresh(form: FormData): never {
       method: METHOD.test(text(form, "method")) ? text(form, "method") : null,
       notes: text(form, "customer_notes").slice(0, NOTE_MAX),
       gift: text(form, "gift_message").slice(0, NOTE_MAX),
+      recipientName: text(form, "recipient_name").slice(0, RECIPIENT_NAME_MAX),
+      recipientPhone: text(form, "recipient_phone").slice(0, 32),
     }) as Route,
   );
 }
@@ -199,7 +214,14 @@ async function submit(form: FormData): Promise<CheckoutState> {
 
   const notes = text(form, "customer_notes");
   const gift = text(form, "gift_message");
-  const typed = { notes, gift };
+  const needsRecipient = text(form, "needs_recipient") === "1";
+  const recipientName = needsRecipient
+    ? cleanName(text(form, "recipient_name"))
+    : "";
+  const recipientPhone = needsRecipient
+    ? text(form, "recipient_phone").trim()
+    : "";
+  const typed: Typed = { notes, gift, recipientName, recipientPhone };
   const addressId = positiveInt(form.get("address_id"));
   const method = text(form, "method");
   const totals = parseTotals(form.get("expected_totals"));
@@ -213,12 +235,23 @@ async function submit(form: FormData): Promise<CheckoutState> {
     return { message: t("checkout.notesTooLong", { max: NOTE_MAX }), ...typed };
   if (!isAttemptId(attempt))
     return { message: t("checkout.expired"), ...typed };
+  if (needsRecipient) {
+    if (
+      recipientName.split(" ").length < 2 ||
+      [...recipientName].length > RECIPIENT_NAME_MAX
+    )
+      return { message: t("checkout.recipientNameInvalid"), ...typed };
+    if (!recipientPhone || recipientPhone.length > 32)
+      return { message: t("checkout.recipientPhoneRequired"), ...typed };
+  }
 
   const snapshot: AttemptSnapshot = {
     addressId,
     method,
     notes,
     gift,
+    recipientName,
+    recipientPhone,
     totals,
   };
   let placed: Placed;
@@ -229,6 +262,9 @@ async function submit(form: FormData): Promise<CheckoutState> {
       customer_notes: notes.trim() || null,
       gift_message: gift.trim() || null,
       expected_totals: totals,
+      ...(needsRecipient
+        ? { recipient_name: recipientName, recipient_phone: recipientPhone }
+        : {}),
     });
   } catch (error) {
     return handleFailure(error, { addressId, method }, typed);

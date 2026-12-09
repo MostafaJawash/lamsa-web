@@ -202,6 +202,26 @@ export default async function OrderPage({
               )}
             </span>
           </div>
+          {order.recipient ? (
+            <>
+              {order.delivery.carrier_name ? (
+                <div className="lm-row" data-testid="carrier-row">
+                  <span>{t("checkout.carrier")}</span>
+                  <span>{order.delivery.carrier_name}</span>
+                </div>
+              ) : null}
+              <div className="lm-row" data-testid="recipient-row">
+                <span>{t("checkout.recipient")}</span>
+                <span>
+                  {order.recipient.name}
+                  <br />
+                  <bdi dir="ltr" className="lm-num">
+                    {order.recipient.phone}
+                  </bdi>
+                </span>
+              </div>
+            </>
+          ) : null}
           <div className="lm-row" data-testid="payment-row">
             <span>{t("orderDetail.payment")}</span>
             <span>

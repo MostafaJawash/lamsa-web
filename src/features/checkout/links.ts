@@ -22,6 +22,9 @@ export function checkoutHref(
     method?: string | null;
     notes?: string;
     gift?: string;
+    /** Carrier-shipped orders: who receives it and the number the carrier notifies. */
+    recipientName?: string;
+    recipientPhone?: string;
     notice?: CheckoutNotice;
     newAddress?: boolean;
   } = {},
@@ -32,6 +35,8 @@ export function checkoutHref(
   if (parts.newAddress) query.set("new", "1");
   if (parts.notes?.trim()) query.set("notes", parts.notes);
   if (parts.gift?.trim()) query.set("gift", parts.gift);
+  if (parts.recipientName?.trim()) query.set("rn", parts.recipientName);
+  if (parts.recipientPhone?.trim()) query.set("rp", parts.recipientPhone);
   if (parts.notice) query.set("notice", parts.notice);
   const text = query.toString();
   return text ? `/checkout?${text}` : "/checkout";

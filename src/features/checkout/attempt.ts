@@ -26,6 +26,9 @@ export type AttemptSnapshot = {
   method: string;
   notes: string;
   gift: string;
+  /** Carrier-shipped orders only ("" otherwise). */
+  recipientName?: string;
+  recipientPhone?: string;
   /** The per-currency totals the customer is looking at. */
   totals: Partial<Record<Currency, string>>;
 };
@@ -48,6 +51,8 @@ function canonical(snapshot: AttemptSnapshot): string {
     snapshot.method,
     snapshot.notes.trim(),
     snapshot.gift.trim(),
+    (snapshot.recipientName ?? "").trim(),
+    (snapshot.recipientPhone ?? "").trim(),
     (["SYP", "USD"] as const).map((currency) => [
       currency,
       snapshot.totals[currency] ?? null,

@@ -28,7 +28,14 @@ function quote(over: Partial<DeliveryQuote>): DeliveryQuote {
 }
 
 function show(q: DeliveryQuote) {
-  render(<DeliveryBox hasAddress quotes={[q]} selected={q} />);
+  render(
+    <DeliveryBox
+      hasAddress
+      quotes={[q]}
+      selected={q}
+      recipient={{ name: "", phone: "+963944000111" }}
+    />,
+  );
 }
 
 describe("checkout delivery fee text", () => {
@@ -58,5 +65,42 @@ describe("checkout delivery fee text", () => {
     );
     expect(screen.getByText("تُدفع للناقل")).toBeInTheDocument();
     expect(screen.queryByText("التوصيل مجاني")).toBeNull();
+  });
+});
+
+describe("checkout carrier-shipped details", () => {
+  const province = quote({
+    code: "province_shipping",
+    name: "الشحن إلى المحافظات",
+    fee: "0.00",
+    is_free: true,
+    fee_paid_to_carrier: true,
+    carrier_name: "القدموس",
+  });
+
+  it("names the carrier and asks for the recipient, the phone starting as the account's", () => {
+    show(province);
+    expect(screen.getByTestId("carrier-via")).toHaveTextContent(
+      "سيتم شحنها لك عبر القدموس",
+    );
+    expect(screen.getByLabelText("الاسم الثلاثي لمستلم الطلب")).toHaveValue("");
+    expect(screen.getByLabelText("رقم هاتف إشعار وصول الشحنة")).toHaveValue(
+      "+963944000111",
+    );
+    expect(
+      document.querySelector('input[name="needs_recipient"]'),
+    ).not.toBeNull();
+  });
+
+  it("has no carrier sentence when the admin left the carrier empty, but still the fields", () => {
+    show({ ...province, carrier_name: null });
+    expect(screen.queryByTestId("carrier-via")).toBeNull();
+    expect(screen.getByTestId("recipient-box")).toBeInTheDocument();
+  });
+
+  it("shows no recipient fields for a Damascus quote", () => {
+    show(quote({}));
+    expect(screen.queryByTestId("recipient-box")).toBeNull();
+    expect(document.querySelector('input[name="needs_recipient"]')).toBeNull();
   });
 });

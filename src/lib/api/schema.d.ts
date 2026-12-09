@@ -2211,6 +2211,8 @@ export interface components {
             allowed_governorates: string[] | null;
             /** Fee Paid To Carrier */
             fee_paid_to_carrier: boolean;
+            /** Carrier Name */
+            carrier_name: string | null;
             /** Requires Address */
             requires_address: boolean;
             /** Is Active */
@@ -2233,6 +2235,8 @@ export interface components {
             allowed_governorates?: string[] | null;
             /** Fee Paid To Carrier */
             fee_paid_to_carrier?: boolean | null;
+            /** Carrier Name */
+            carrier_name?: string | null;
             /** Is Active */
             is_active?: boolean | null;
             /** Sort Order */
@@ -2348,6 +2352,7 @@ export interface components {
             payment_method: components["schemas"]["PaymentMethod"];
             payment_status: components["schemas"]["PaymentStatus"];
             delivery: components["schemas"]["DeliveryOut"];
+            recipient?: components["schemas"]["RecipientOut"] | null;
             /** Shipping Address */
             shipping_address: {
                 [key: string]: unknown;
@@ -3434,6 +3439,8 @@ export interface components {
             currency: string;
             /** Fee Paid To Carrier */
             fee_paid_to_carrier: boolean;
+            /** Carrier Name */
+            carrier_name?: string | null;
         };
         /** DeliveryQuote */
         DeliveryQuote: {
@@ -3459,6 +3466,8 @@ export interface components {
             requires_address: boolean;
             /** Fee Paid To Carrier */
             fee_paid_to_carrier: boolean;
+            /** Carrier Name */
+            carrier_name?: string | null;
             /** Totals */
             totals: components["schemas"]["CurrencyAmount"][];
         };
@@ -3819,6 +3828,13 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** RecipientOut */
+        RecipientOut: {
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+        };
         /** OrderCreate */
         OrderCreate: {
             /** Delivery Method Code */
@@ -3832,7 +3848,11 @@ export interface components {
             /** Expected Totals */
             expected_totals: {
                 [key: string]: number | string;
-            };
+                /** Recipient Name */
+            recipient_name?: string | null;
+            /** Recipient Phone */
+            recipient_phone?: string | null;
+        };
         };
         /** OrderCustomer */
         OrderCustomer: {
@@ -3860,6 +3880,7 @@ export interface components {
             payment_method: components["schemas"]["PaymentMethod"];
             payment_status: components["schemas"]["PaymentStatus"];
             delivery: components["schemas"]["DeliveryOut"];
+            recipient?: components["schemas"]["RecipientOut"] | null;
             /** Shipping Address */
             shipping_address: {
                 [key: string]: unknown;

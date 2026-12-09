@@ -95,6 +95,7 @@ export function RegisterForm({ google }: { google: GoogleMode }) {
           registration={form.register("name")}
         />
         <PhoneField
+          label={t("auth.fields.whatsapp")}
           error={errors.phone?.message}
           countryCode={form.register("countryCode")}
           phone={form.register("phone")}

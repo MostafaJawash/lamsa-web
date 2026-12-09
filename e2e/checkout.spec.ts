@@ -64,7 +64,23 @@ function orderIdFrom(url: string): number {
   return Number(match[1]);
 }
 
+const RECIPIENT = { name: "محمد أحمد خالد", phone: "0944 000 111" };
+
+/** Province shipping asks who receives the order; fill it whenever the box is on screen. */
+async function fillRecipient(page: Page) {
+  if ((await page.locator("[data-testid=recipient-box]:visible").count()) === 0)
+    return;
+  await page.locator("#co-recipient-name:visible").fill(RECIPIENT.name);
+  await page.locator("#co-recipient-phone:visible").fill(RECIPIENT.phone);
+}
+
+/** What the delivery row says for a fee: the amount, or "free delivery" for exactly zero. */
+function feeText(fee: string): string {
+  return Number(fee) === 0 ? "التوصيل مجاني" : price(fee, "SYP");
+}
+
 async function confirm(page: Page, accounts: { order(id: number): void }) {
+  await fillRecipient(page);
   await pending(page).click();
   await page.waitForURL(/\/checkout\/success\/\d+/, { timeout: 30_000 });
   const id = orderIdFrom(page.url());
@@ -88,7 +104,7 @@ test.describe("full checkout", () => {
     await openCheckout(page, who);
     await expect(checked(page, "address_id")).toHaveValue(String(address.id));
     await expect(checked(page, "method")).toHaveValue(COURIER);
-    await expect(deliveryRow(page)).toContainText(price(courier.fee, "SYP"));
+    await expect(deliveryRow(page)).toContainText(feeText(courier.fee));
     await expect(totalsRow(page)).toContainText(price(totals.SYP!, "SYP"));
     await expect(
       page.locator("[data-testid=payment-cod]:visible"),
@@ -128,6 +144,16 @@ test.describe("full checkout", () => {
     await openCheckout(page, who);
     await expect(checked(page, "method")).toHaveValue(PROVINCE);
     await expect(deliveryRow(page)).toContainText(note);
+    // Who receives it: asked for, the phone starting as the account's, the name empty.
+    await expect(page.locator("#co-recipient-name:visible")).toHaveValue("");
+    await expect(page.locator("#co-recipient-phone:visible")).toHaveValue(
+      who.e164,
+    );
+    const carrier = cart.delivery_quotes[0]!.carrier_name;
+    if (carrier)
+      await expect(
+        page.locator("[data-testid=carrier-via]:visible"),
+      ).toContainText(carrier);
     await expect(totalsRow(page)).toContainText(price(totals.SYP!, "SYP"));
     // The subtotal and the total are the same amount: no fee was added.
     expect(Object.keys(totals)).toEqual(["SYP"]);
@@ -139,6 +165,10 @@ test.describe("full checkout", () => {
     );
     const order = await orderOf(who.token, id);
     expect(order.delivery.fee_paid_to_carrier).toBe(true);
+    expect(order.recipient).toEqual({
+      name: RECIPIENT.name,
+      phone: "+963944000111",
+    });
     expect(order.totals[0]!.shipping_fee).toBe("0.00");
     expect(order.totals[0]!.total).toBe(cart.subtotals[0]!.amount);
   });
