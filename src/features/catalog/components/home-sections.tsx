@@ -19,6 +19,7 @@ import {
   getBestSellers,
   getBrands,
   getCategoryTiles,
+  getGiftBoxes,
   getNewArrivals,
   getOnSale,
 } from "../queries";
@@ -50,13 +51,11 @@ async function ProductRailSection({
       more={{ href: isNew ? "/new" : "/sale", label: t("home.seeAll") }}
     >
       <div className="lm-rail">
-        {result.data.map((product, index) => (
+        {result.data.map((product) => (
           <ProductCard
             key={product.id}
             product={product}
             currentPath={currentPath}
-            // The first rail is above the fold; on phones its first card is the LCP image.
-            preload={isNew && index < 2}
           />
         ))}
       </div>
@@ -91,6 +90,37 @@ export async function BestSellersSection({
             key={product.id}
             product={product}
             currentPath={currentPath}
+          />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/**
+ * "علب الهدايا": the first section under the banners. The title is the backend category's
+ * own name; "عرض الكل" goes to the category. Hidden when empty or failed.
+ */
+export async function GiftBoxesSection({
+  currentPath,
+}: {
+  currentPath: string;
+}) {
+  const [result, gifts] = await Promise.all([getGiftBoxes(), getGiftsEntry()]);
+  if (result.status !== "ok") return null;
+  return (
+    <Section
+      title={gifts?.label ?? t("nav.gifts")}
+      more={{ href: GIFTS_HREF, label: t("home.seeAll") }}
+    >
+      <div className="lm-rail">
+        {result.data.map((product, index) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            currentPath={currentPath}
+            // First rail under the banners: on phones its first card is the LCP image.
+            preload={index < 2}
           />
         ))}
       </div>

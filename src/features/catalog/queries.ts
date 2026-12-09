@@ -15,6 +15,7 @@ import "server-only";
 
 import { cacheTag } from "next/cache";
 
+import { GIFTS_CATEGORY_SLUG } from "@/config/site";
 import { pageTimeout, publicApi, unwrap } from "@/lib/api/client";
 import { ApiError } from "@/lib/errors";
 import {
@@ -113,6 +114,25 @@ async function loadBestSellers(): Promise<Loaded<ProductCard[]>> {
   );
 }
 
+/** Home "علب الهدايا": the first products of the gift boxes category. */
+export const GIFT_BOXES_LIMIT = 8;
+
+async function loadGiftBoxes(): Promise<Loaded<ProductCard[]>> {
+  "use cache";
+  cacheTag("products", "categories");
+  return settle(PRODUCTS_LIFE, async () => {
+    const page = await unwrap(
+      publicApi.GET("/products", {
+        params: {
+          query: { category: GIFTS_CATEGORY_SLUG, page_size: GIFT_BOXES_LIMIT },
+        },
+        signal: pageTimeout(),
+      }),
+    );
+    return page.items;
+  });
+}
+
 export type CategoryTile = {
   id: number;
   name: string;
@@ -178,6 +198,11 @@ export function getOnSale(): Promise<QueryResult<ProductCard[]>> {
 /** Best sellers in the backend's order (home rail "الأكثر مبيعًا"). */
 export function getBestSellers(): Promise<QueryResult<ProductCard[]>> {
   return safeQuery("best-sellers", loadBestSellers, noItems);
+}
+
+/** Gift box products (home section "علب الهدايا"). */
+export function getGiftBoxes(): Promise<QueryResult<ProductCard[]>> {
+  return safeQuery("gift-boxes", loadGiftBoxes, noItems);
 }
 
 /** Top-level categories that have products, each with a cover image. */

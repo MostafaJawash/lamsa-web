@@ -20,6 +20,7 @@ import {
   BestSellersSection,
   BrandsSection,
   CategoryTilesSection,
+  GiftBoxesSection,
   NewArrivalsSection,
   OnSaleSection,
 } from "@/features/catalog/components/home-sections";
@@ -57,6 +58,19 @@ export default function HomePage() {
           </Suspense>
         </SectionBoundary>
       </section>
+
+      {/* First section under the banners; hidden when empty or failed. */}
+      <SectionBoundary fallback={null}>
+        <Suspense
+          fallback={
+            <Section title={t("nav.gifts")}>
+              <RailSkeleton />
+            </Section>
+          }
+        >
+          <GiftBoxesSection currentPath={HOME_PATH} />
+        </Suspense>
+      </SectionBoundary>
 
       <SectionBoundary
         fallback={
