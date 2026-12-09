@@ -70,12 +70,10 @@ for (const width of [360, 390, 414]) {
   });
 }
 
-test.describe("quick shortcuts", () => {
-  test.beforeAll(async () => {
-    test.skip(!(await backendUp()), "needs the backend with demo data");
-  });
-
-  test("mobile: two links under the search field", async ({ browser }) => {
+test.describe("mobile home", () => {
+  test("no shortcut buttons above the banners; the tabbar has 'كل المنتجات'", async ({
+    browser,
+  }) => {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       hasTouch: true,
@@ -83,54 +81,12 @@ test.describe("quick shortcuts", () => {
     });
     const page = await context.newPage();
     await page.goto("/");
-    const nav = page.getByTestId("home-shortcuts");
-    await expect(nav.getByRole("link")).toHaveCount(2);
-    await expect(nav.getByRole("link").nth(0)).toHaveText("كل المنتجات");
-    await expect(nav.getByRole("link").nth(0)).toHaveAttribute(
-      "href",
-      "/products",
-    );
-    await expect(nav.getByRole("link").nth(1)).toHaveText("علبة هدايا");
-    await expect(nav.getByRole("link").nth(1)).toHaveAttribute(
-      "href",
-      "/c/demo-gifts",
-    );
-
-    // Right under the search field, above the banners, inside the first screen.
-    const search = await page.locator(".lm-msearch").boundingBox();
-    const box = await nav.boundingBox();
-    const banners = await page.locator(".lm-banners").first().boundingBox();
-    expect(box!.y).toBeGreaterThanOrEqual(search!.y + search!.height);
-    expect(box!.y + box!.height).toBeLessThanOrEqual(banners!.y);
-    expect(box!.y + box!.height).toBeLessThan(844);
-    expect(box!.height).toBeGreaterThanOrEqual(44);
-
-    await nav.getByRole("link").nth(0).click();
+    await expect(page.getByTestId("home-shortcuts")).toHaveCount(0);
+    const tab = page.locator(".lm-tabbar:visible a[href='/products']").last();
+    await expect(tab).toHaveText("كل المنتجات");
+    await tab.click();
     await expect(page).toHaveURL(/\/products$/, { timeout: 30_000 });
     await context.close();
-  });
-
-  test("the gifts shortcut leads to the gifts list", async ({ browser }) => {
-    const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      hasTouch: true,
-      locale: "ar",
-    });
-    const page = await context.newPage();
-    await page.goto("/");
-    await page.getByTestId("home-shortcuts").getByRole("link").nth(1).click();
-    await expect(page).toHaveURL(/\/c\/demo-gifts$/, { timeout: 30_000 });
-    await context.close();
-  });
-
-  test("desktop: not duplicated (the nav already has both)", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
-    await expect(page.getByTestId("home-shortcuts")).toBeHidden();
-    const nav = page.getByRole("navigation", { name: "القائمة الرئيسية" });
-    await expect(nav.locator('a[href="/products"]')).toBeVisible();
   });
 });
 

@@ -109,11 +109,13 @@ export const guestLimits = {
   maxQuantity: 99,
 } as const;
 
-export type TabKey = "home" | "categories" | "favorites" | "cart" | "account";
+export type TabKey =
+  "home" | "products" | "categories" | "favorites" | "cart" | "account";
 
 /** Mobile tabbar (prototype `tabs`). */
 export const tabs = [
   { key: "home", labelKey: "tabs.home", href: route("/") },
+  { key: "products", labelKey: "tabs.products", href: ALL_PRODUCTS_HREF },
   {
     key: "categories",
     labelKey: "tabs.categories",
@@ -178,17 +180,11 @@ function titleFor(pathname: string): MessageKey | null {
 /** Prototype `tabOf`: which tab a page belongs to. */
 function tabFor(pathname: string): TabKey | null {
   if (pathname === "/") return "home";
+  if (isUnder(pathname, "/products")) return "products";
   if (
-    [
-      "/categories",
-      "/c",
-      "/brands",
-      "/p",
-      "/new",
-      "/sale",
-      "/search",
-      "/products",
-    ].some((base) => isUnder(pathname, base))
+    ["/categories", "/c", "/brands", "/p", "/new", "/sale", "/search"].some(
+      (base) => isUnder(pathname, base),
+    )
   ) {
     return "categories";
   }

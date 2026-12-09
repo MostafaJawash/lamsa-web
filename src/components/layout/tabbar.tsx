@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import {
+  BagIcon,
   CartIcon,
   GridIcon,
   HeartIcon,
@@ -22,6 +23,7 @@ import { recordVisit } from "./nav-history";
 
 const ICONS: Record<TabKey, React.ReactNode> = {
   home: <HomeIcon />,
+  products: <BagIcon />,
   categories: <GridIcon />,
   favorites: <HeartIcon />,
   cart: <CartIcon />,

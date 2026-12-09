@@ -25,6 +25,8 @@ describe("navState", () => {
     expect(navState("/categories").tab).toBe("categories");
     expect(navState("/p/velvet-lipstick").tab).toBe("categories");
     expect(navState("/search").tab).toBe("categories");
+    expect(navState("/products").tab).toBe("products");
+    expect(navState("/products/page/2").tab).toBe("products");
     expect(navState("/checkout/success/45").tab).toBe("cart");
     expect(navState("/login").tab).toBe("account");
     expect(navState("/complete-profile").tab).toBe("account");

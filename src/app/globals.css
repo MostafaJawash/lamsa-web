@@ -595,29 +595,6 @@ body::before {
     font-size: 13px;
     color: var(--lamsa-muted);
   }
-  /* Home: two quick links under the mobile search field */
-  .lm-shortcuts {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .lm-shortcuts a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 44px;
-    border-radius: 12px;
-    border: 1px solid var(--lamsa-line);
-    background: var(--lamsa-surface);
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .lm-shortcuts a:only-child {
-    grid-column: 1 / -1;
-  }
-
   /* .m-head (sticky; safe area on notched phones with viewport-fit=cover) */
   .lm-mhead {
     position: sticky;
@@ -653,7 +630,7 @@ body::before {
     bottom: 0;
     z-index: 40;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     border-top: 1px solid var(--lamsa-line);
     /* surface-2 (not the page's --lamsa-bg), in light and dark: the bar stands out. */
     background: var(--lamsa-surface-2);
@@ -672,6 +649,14 @@ body::before {
   .lm-tabbar a.on {
     color: var(--lamsa-accent);
     font-weight: 600;
+  }
+  .lm-tabbar a span {
+    white-space: nowrap;
+  }
+  @media (max-width: 380px) {
+    .lm-tabbar a {
+      font-size: 10px;
+    }
   }
   /*
    * Tab switch: the newly active icon pops (260ms easeOutBack). `data-pop` is set by the
